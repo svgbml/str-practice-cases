@@ -15,13 +15,16 @@ const letter = (i) => 'ABC'[i];
 
 let zaak, traces, picked = null, view = [...FULL], tall = 1, dye = null; // dye: the one lane on screen, or null for all five
 let work; // {marks: peak index -> label, count, verdicts, checked}: what the student filled in
-const save = () => remember('work', JSON.stringify({ code: zaak.code, ...work }));
+// An update can change what a code makes; labels then belong to other peaks and are dropped.
+const fingerprint = () => zaak.peaks.map((p) => p.height).join();
+const save = () => remember('work', JSON.stringify({ code: zaak.code, print: fingerprint(), ...work }));
 
 function openCase(code, old) {
   const made = Cases.make(code);
   $('codeError').textContent = made ? '' : t('badCode');
   if (!made) return false;
   zaak = made; traces = Cases.lanes(made); picked = null; view = innerWidth < 700 ? [70, 220] : [...FULL]; tall = 1; dye = null;
+  if (old && old.print !== fingerprint()) old = null;
   work = { marks: old?.marks ?? {}, count: old?.count ?? '', verdicts: old?.verdicts ?? ['', '', ''], checked: old?.checked ?? false };
   $('code').value = made.code;
   save(); render();
@@ -239,7 +242,7 @@ function render() {
   options('s2', SETTINGS.dna.map((v) => `${number(v)} ng`)); options('s3', TEXT[lang].degradations);
   $('aboutText').replaceChildren(...TEXT[lang].about.flatMap(([title, lines]) => [el('h3', {}, title), el('ul', {}, ...lines.map((s) => el('li', {}, s)))]),
     el('h3', {}, t('sources')), el('ol', {}, ...SOURCES.map(([name, href]) => el('li', {}, el('a', { href, target: '_blank', rel: 'noreferrer' }, name)))));
-  renderDyes(); renderPick(); renderWork(); drawTrace();
+  renderDyes(); renderPick(); renderWork(); drawTrace(); renderUpdate();
 }
 function ratios() {
   const count = SETTINGS.donors[$('s0').value], old = $('s1').value || '0';
@@ -354,3 +357,4 @@ addEventListener('hashchange', fromLink);
 let last = null;
 try { last = JSON.parse(recall('work')); } catch { /* start fresh */ }
 fromLink() || (last && openCase(last.code, last)) || openCase(Cases.makeCode(0));
+startUpdates();

@@ -35,6 +35,12 @@ const TEXT = {
       ['Wat gekozen is', ['4000 RFU per allel bij 1 ng, de mate van spreiding, de sterkte van de degradatie en de kans op artefacten zijn aannames.', 'Boven 600 RFU verdwijnt in dit model in minder dan 1% van de gevallen het tweede allel. Een lab bepaalt die grens zelf.', 'Voorwaartse stutter zit alleen bij D22S1045, omdat de bron alleen daarvoor een getal geeft.', 'Personen zijn nooit familie van elkaar. Trisomie, mutaties en overbelasting ontbreken.', 'Alleen om te oefenen. Niet geschikt om software of methoden te valideren.']],
     ],
     sources: 'Bronnen',
+    updateNew: 'Versie {v} staat klaar; je gebruikt {now}. Klik op Bijwerken en kies dit programmabestand om het te vervangen. Je zaak en labels blijven bewaard.',
+    updateReady: 'Versie {v} staat klaar.', updateInstall: 'Bijwerken', updateLater: 'Later', updateTitle: 'Updates', updateCheck: 'Zoek nu', updateAuto: 'Elke dag automatisch naar updates zoeken', updatePage: 'Alle versies op GitHub',
+    versionNow: 'Dit is versie {v}.', updateText: 'Het programma vraagt hoogstens één keer per dag bij GitHub of er een nieuwe versie is. Er gaat niets over je zaken of antwoorden mee.',
+    updateBusy: 'Bezig met zoeken.', updateNone: 'Je hebt de nieuwste versie.', updateFail: 'Zoeken lukte niet. Controleer je internetverbinding of probeer het later opnieuw.',
+    updateSaved: 'Versie {v} staat bij je downloads. Open dat bestand; het oude kun je weggooien.', updateWriteFail: 'Vervangen lukte niet. Download versie {v} via Uitleg en bronnen, Alle versies op GitHub.',
+    updateDone: 'Bijgewerkt naar versie {v}.', updateElsewhere: 'Versie {v} is opgeslagen, maar dit is nog het oude bestand. Open het nieuwe.',
   },
   en: {
     title: 'STR Practice Cases', file: 'STR-Practice-Cases', other: 'Nederlands', side: 'Choose a case', newCase: 'New case', level: 'Level',
@@ -71,6 +77,12 @@ const TEXT = {
       ['What was chosen', ['4000 RFU per allele at 1 ng, the amount of spread, the strength of degradation and the chance of artefacts are assumptions.', 'Above 600 RFU the second allele is lost in less than 1% of cases in this model. A laboratory sets that threshold itself.', 'Forward stutter occurs only at D22S1045, because the source gives a number only for that marker.', 'People are never related. Trisomy, mutations and overloading are left out.', 'For practice only. Not suitable for validating software or methods.']],
     ],
     sources: 'Sources',
+    updateNew: 'Version {v} is ready; you are using {now}. Click Update and choose this program file to replace it. Your case and labels are kept.',
+    updateReady: 'Version {v} is ready.', updateInstall: 'Update', updateLater: 'Later', updateTitle: 'Updates', updateCheck: 'Check now', updateAuto: 'Check for updates automatically every day', updatePage: 'All versions on GitHub',
+    versionNow: 'This is version {v}.', updateText: 'The program asks GitHub at most once a day whether there is a new version. Nothing about your cases or answers is sent.',
+    updateBusy: 'Checking.', updateNone: 'You have the latest version.', updateFail: 'Checking failed. Check your internet connection or try again later.',
+    updateSaved: 'Version {v} is in your downloads. Open that file; you can delete the old one.', updateWriteFail: 'Replacing failed. Download version {v} through Help and sources, All versions on GitHub.',
+    updateDone: 'Updated to version {v}.', updateElsewhere: 'Version {v} is saved, but this is still the old file. Open the new one.',
   },
 };
 const SOURCES = [

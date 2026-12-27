@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP -->
 <title>STR Oefenzaken</title>
 <link rel="icon" href="data:,">
 <style>
@@ -53,6 +54,10 @@ summary { min-height:32px; font-weight:600 }
 #side .last { margin-top:auto }
 
 main { min-width:0 }
+#update { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; padding:.6rem 1.25rem; background:var(--amber-wash); border-bottom:1px solid var(--amber) }
+#update p { flex:1 1 18rem }
+.check { display:flex; align-items:center; gap:.6rem; min-height:44px; cursor:pointer }
+.check input { width:1.2rem; height:1.2rem; accent-color:var(--teal) }
 #head { display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:end; justify-content:space-between; padding:1rem 1.25rem .75rem }
 .stamp { font:600 .8rem/1 var(--din); border:1px solid var(--amber-ink); color:var(--amber-ink); border-radius:3px; padding:.25rem .45rem; margin-left:.6rem; vertical-align:middle; white-space:nowrap }
 #dyes { display:inline-flex; flex-wrap:wrap }
@@ -119,6 +124,11 @@ dialog a { color:var(--teal); overflow-wrap:anywhere }
   <div class="row last"><button type="button" id="help" data-t="help"></button><button type="button" id="lang"></button></div>
 </aside>
 <main>
+  <div id="update" role="status" hidden>
+    <p id="updateText"></p>
+    <button type="button" id="updateInstall" class="act" data-t="updateInstall"></button>
+    <button type="button" id="updateLater"></button>
+  </div>
   <div id="head"><div><h2><span id="name"></span><span class="stamp" data-t="invented"></span></h2><p id="amount"></p></div></div>
   <div id="tools" class="row">
     <div id="dyes" role="group" data-ta="dyes"></div>
@@ -140,10 +150,16 @@ dialog a { color:var(--teal); overflow-wrap:anywhere }
     </div>
   </div>
 </main>
-<dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" data-t="help"></h2><div id="aboutText"></div><form method="dialog"><button class="act" data-t="close"></button></form></dialog>
+<dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" data-t="help"></h2><div id="aboutText"></div>
+  <h3 data-t="updateTitle"></h3><p><span id="version"></span> <span data-t="updateText"></span></p>
+  <label class="check"><input type="checkbox" id="updateAuto"><span data-t="updateAuto"></span></label>
+  <div class="row"><button type="button" id="updateCheck" data-t="updateCheck"></button><a id="updatePage" target="_blank" rel="noreferrer" data-t="updatePage"></a><span id="updateState" role="status"></span></div>
+  <form method="dialog" style="margin-top:1rem"><button class="act" data-t="close"></button></form></dialog>
+<script src="tool.js"></script>
 <script src="data.js"></script>
 <script src="generate.js"></script>
 <script src="text.js"></script>
+<script src="updater.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
