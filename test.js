@@ -148,3 +148,30 @@ test('zip has the right checksum', () => {
   const data = new TextEncoder().encode('test'), out = Buffer.concat(zip([{ name: 'a.txt', data }]));
   assert.equal(out.readUInt32LE(14), zlib.crc32(data));
 });
+
+// ---------- the page and the updater ----------
+
+const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
+const read = (f) => fs.readFileSync(`${__dirname}/${f}`, 'utf8');
+const TEXT = new Function(`${read('text.js')}; return TEXT;`)();
+
+test('version numbers are compared as numbers', () => {
+  const { newer } = require('./updater.js');
+  assert.ok(newer('1.10.0', '1.9.3') && !newer('1.0.0', '1.0.0') && !newer('0.9.9', '1.0.0'));
+});
+
+test('both languages are complete, and the page has every text and element that the code uses', () => {
+  const gaps = (s) => [...JSON.stringify(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort(), html = read('index.html'), code = read('app.js') + read('updater.js');
+  assert.deepEqual(Object.keys(TEXT.nl).sort(), Object.keys(TEXT.en).sort());
+  for (const k of Object.keys(TEXT.nl)) assert.deepEqual(gaps(TEXT.nl[k]), gaps(TEXT.en[k]), k);
+  for (const [, k] of (html + code).matchAll(/(?:data-ta?="|\bt\(')(\w+)["']/g)) if (!k.endsWith('_')) assert.ok(k in TEXT.nl, k);
+  for (const [, id] of code.matchAll(/\$\('(\w+)'\)/g)) assert.ok(html.includes(`id="${id}"`), id);
+});
+
+test('the build is one file that can only reach its own updates', () => {
+  execFileSync(process.execPath, [`${__dirname}/build.js`]);
+  const built = read('dist/STR-Oefenzaken.html');
+  assert.match(built, /default-src 'none'.*connect-src https:\/\/raw\.githubusercontent\.com\/svgbml\/str-practice-cases\/program\/;/);
+  assert.doesNotMatch(built, /<script[^>]+src=|<link[^>]+href="(?!data:)/);
+});

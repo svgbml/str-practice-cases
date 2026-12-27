@@ -12,7 +12,8 @@ Er zit geen enkel echt monster in. Alles draait op je eigen computer.
 
 ## Gebruiken
 
-Open `STR-Oefenzaken.html` met een dubbelklik. Het werkt zonder installatie en zonder internet.
+1. Download `STR-Oefenzaken.html` bij [Releases](../../releases/latest).
+2. Dubbelklik op het bestand. Het werkt zonder installatie en ook zonder internet.
 
 ## Wat het kan
 
@@ -21,6 +22,10 @@ Open `STR-Oefenzaken.html` met een dubbelklik. Het werkt zonder installatie en z
 - Een zaakcode van 7 tekens: dezelfde code geeft op elke computer dezelfde zaak. Een link met `#EB0-0191` erachter opent die zaak direct
 - Een studentpakket zonder antwoorden (afbeelding, referentieprofielen en `.fsa`-bestanden van spoor en ladder)
 - Een antwoordblad als CSV voor Excel, met de opbouw van elke piek
+
+## Updates
+
+Het programma vraagt hoogstens één keer per dag bij GitHub of er een nieuwe versie is. Er gaat niets over je zaken of antwoorden mee, en alle andere verbindingen blokkeert de browser. Met *Bijwerken* vervangen Chrome en Edge het eigen bestand; andere browsers slaan de nieuwe versie op als download. Uitzetten kan bij *Uitleg en bronnen*.
 
 ## Waar je op moet letten
 
@@ -45,11 +50,13 @@ Zelf gekozen, dus niet gemeten: 4000 RFU per allel bij 1 ng, de mate van spreidi
 
 ## Voor ontwikkelaars
 
-Er zijn geen dependencies. `data.js` bevat de gepubliceerde getallen, `generate.js` het model en de bestanden, `app.js` de interface en `text.js` de teksten.
+Er zijn geen dependencies. `data.js` bevat de gepubliceerde getallen, `generate.js` het model en de bestanden, `app.js` de interface, `text.js` de teksten en `updater.js` de updates (uit [tool-starter](https://github.com/svgbml/tool-starter)).
 
 ```
 node --test       # tests
 node build.js     # maakt dist/STR-Oefenzaken.html
 ```
+
+Een versie uitbrengen: verhoog `version` in `tool.js` en start bij *Actions* de workflow *Release*. De updater leest de branch `program`, die deze workflow bijwerkt. De controle van de download herkent een kapot bestand, maar beschermt niet als iemand toegang heeft tot het GitHub-account.
 
 Een wijziging in het model verandert ook bestaande zaakcodes. Een test bewaakt dat.
