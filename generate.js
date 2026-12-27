@@ -65,7 +65,7 @@ globalThis.Cases = (() => {
     if (allele in locus.ladder) return locus.ladder[allele];
     const n = nt(locus, allele); // a variant that is not in the ladder: count from the nearest one that is
     const near = Object.keys(locus.ladder).reduce((a, b) => (Math.abs(nt(locus, b) - n) < Math.abs(nt(locus, a) - n) ? b : a));
-    return locus.ladder[near] + n - nt(locus, near);
+    return Math.round(100 * (locus.ladder[near] + n - nt(locus, near))) / 100;
   }
   const order = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   const sorted = (alleles) => [...alleles].sort((a, b) => Number(a) - Number(b) || order(a, b));

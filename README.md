@@ -31,7 +31,7 @@ Open `STR-Oefenzaken.html` met een dubbelklik. Het werkt zonder installatie en z
 | Onderdeel | Bron |
 |---|---|
 | Stutter per marker en de grens van 175 RFU | [Ludeman et al. 2018](https://doi.org/10.1007/s00414-018-1817-5), tabel 4 (GlobalFiler) |
-| Fragmentlengten | [OSIRIS](https://github.com/ncbi/osiris), `GlobalFiler_LadderInfo.xml` (publiek domein) |
+| Fragmentlengten | Gemeten in een echte GlobalFiler-ladder (`GF_ladder.hid`) uit de [NIST Forensic DNA Open Dataset](https://doi.org/10.18434/M32157) |
 | Allelfrequenties | NIST 1036, Caucasian, 361 personen: [Hill 2013, corrigendum Steffen 2017](https://doi.org/10.1016/j.fsigen.2017.08.011) |
 | Allelfrequenties DYS391 | FBI, Caucasian, 194 mannen, via [forensicpopdata](https://cran.r-project.org/package=forensicpopdata) |
 | Kleine pieken variëren meer | [Duke et al. 2023](https://doi.org/10.3390/genes14010102) |
