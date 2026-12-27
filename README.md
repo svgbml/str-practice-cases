@@ -6,6 +6,10 @@ Er zit geen enkel echt monster in. Alles draait op je eigen computer.
 
 *English: makes invented STR electropherograms with an answer key, for practice. Runs offline in your browser; use the English button at the bottom left.*
 
+<!-- screenshots:start -->
+<img src="docs/screenshots/overview.png" alt="STR Oefenzaken met een verzonnen spoor: de pieken per kleurstof en de knoppen om ze te benoemen" width="1200">
+<!-- screenshots:end -->
+
 ## Gebruiken
 
 Open `STR-Oefenzaken.html` met een dubbelklik. Het werkt zonder installatie en zonder internet.
