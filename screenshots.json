@@ -1,0 +1,11 @@
+{
+  "build": "node build.js",
+  "page": "dist/STR-Oefenzaken.html",
+  "shots": [
+    {
+      "name": "overview",
+      "alt": "STR Oefenzaken met een verzonnen spoor: de pieken per kleurstof en de knoppen om ze te benoemen",
+      "steps": [{ "click": "#new" }]
+    }
+  ]
+}
