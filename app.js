@@ -232,6 +232,7 @@ function render() {
   document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll('[data-ta]').forEach((e) => { e.setAttribute('aria-label', t(e.dataset.ta)); if (e.tagName === 'BUTTON') e.title = t(e.dataset.ta); });
   $('lang').textContent = t('other');
+  feedback($('feedback'), { ...TOOL, lang });
   $('name').textContent = t('trace', { code: zaak.code });
   $('amount').textContent = t('amount', { dna: number(zaak.dna) });
   $('refs').replaceChildren(table([t('marker'), ...[0, 1, 2].map((i) => t('person', { p: letter(i) }))], Kit.loci.map((l) => markerRow(l, zaak.references.map((r) => genotype(r.genotype, l))))));

@@ -151,6 +151,7 @@ dialog a { color:var(--teal); overflow-wrap:anywhere }
   </div>
 </main>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" data-t="help"></h2><div id="aboutText"></div>
+  <div id="feedback"></div>
   <h3 data-t="updateTitle"></h3><p><span id="version"></span> <span data-t="updateText"></span></p>
   <label class="check"><input type="checkbox" id="updateAuto"><span data-t="updateAuto"></span></label>
   <div class="row"><button type="button" id="updateCheck" data-t="updateCheck"></button><a id="updatePage" target="_blank" rel="noreferrer" data-t="updatePage"></a><span id="updateState" role="status"></span></div>
@@ -160,6 +161,7 @@ dialog a { color:var(--teal); overflow-wrap:anywhere }
 <script src="generate.js"></script>
 <script src="text.js"></script>
 <script src="updater.js"></script>
+<script src="feedback.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
