@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://raw.githubusercontent.com/svgbml/str-practice-cases/program/; form-action 'none'; base-uri 'none'">
+<title>STR Oefenzaken</title>
+<link rel="icon" href="data:,">
+<style>
+/* Same family as the Sanger Rebasecaller: petrol frame, white work surface, DIN lettering.
+   The dye colours stay reserved for the lanes. Light only, like the electropherograms in a case file. */
+:root { --petrol:#103840; --petrol-2:#1b4d57; --mint:#8fd6c4; --amber:#f2a93b; --amber-ink:#8a4b00; --amber-wash:#fdeccb;
+  --ink:#13262c; --dim:#4d626a; --mist:#eef3f3; --rule:#cbd6d8; --teal:#0b6170; --bad:#b3261e; --good:#14693a;
+  --din:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",sans-serif; color-scheme:light }
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:#fff; font:15px/1.5 "Segoe UI",system-ui,sans-serif }
+[hidden] { display:none !important }
+h1, h2, h3 { font-family:var(--din); font-weight:600; line-height:1.2; margin:0 }
+h1 { font-size:1.45rem } h2 { font-size:1.5rem } h3 { font-size:1.15rem }
+p, ul { margin:0; max-width:70ch }
+#refsText { max-width:26rem }
+button, select, input[type=text] { font:inherit; min-height:44px; padding:.35rem .9rem; border:1px solid var(--rule); border-radius:4px; background:#fff; color:var(--ink) }
+button, select, summary { cursor:pointer }
+button:hover, select:hover { background:var(--mist); border-color:var(--teal) }
+button:active { background:#d5e3e5 }
+.act { background:var(--teal); border-color:var(--teal); color:#fff }
+.act:hover { background:#084a56 }
+:focus-visible { outline:3px solid #c66a00; outline-offset:2px }
+.row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center }
+.dim { color:var(--dim) }
+
+#side { background:var(--petrol); color:#fff; padding:1.1rem 1rem; display:flex; flex-direction:column; gap:1rem; min-width:0 }
+#side :focus-visible { outline-color:var(--amber) }
+#side button { background:transparent; color:#fff; border-color:#5e858d }
+#side button:hover { background:var(--petrol-2); border-color:var(--mint) }
+#side .go { background:var(--mint); border-color:var(--mint); color:var(--petrol); font-weight:600 }
+#side .go:hover { background:#b4e6d9 }
+#side fieldset { border:0; margin:0; padding:0; display:grid; gap:.25rem }
+#side legend, #side .name { padding:0; margin-bottom:.25rem; font-weight:600 }
+.level { display:grid; grid-template-columns:1.4rem 1fr; padding:.4rem .6rem; border:1px solid #48717a; border-radius:4px; cursor:pointer }
+.level:has(:checked) { background:var(--petrol-2); border-color:var(--mint) }
+.level:has(:focus-visible) { outline:3px solid var(--amber); outline-offset:2px }
+.level input { accent-color:var(--mint); margin:.25rem 0 0; outline:0; width:1rem; height:1rem }
+.level small, #side .note { color:#c3d7da; font-size:.875rem }
+#side select, #side input { width:100% }
+details label { display:grid; gap:.15rem; margin-top:.5rem }
+details button { width:100%; margin-top:.75rem }
+summary { min-height:32px; font-weight:600 }
+#codeForm { display:grid; grid-template-columns:1fr auto; gap:.35rem .5rem }
+#codeForm label, #codeForm p { grid-column:1/-1 }
+#code { font:600 1.15rem var(--din); letter-spacing:.06em }
+#codeError { color:#ffc873 }
+#saves { display:grid; gap:.4rem }
+#side .last { margin-top:auto }
+
+main { min-width:0 }
+#update { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; padding:.6rem 1.25rem; background:var(--amber-wash); border-bottom:1px solid var(--amber) }
+#update p { flex:1 1 18rem }
+.check { display:flex; align-items:center; gap:.6rem; min-height:44px; cursor:pointer }
+.check input { width:1.2rem; height:1.2rem; accent-color:var(--teal) }
+#head { display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:end; justify-content:space-between; padding:1rem 1.25rem .75rem }
+.stamp { font:600 .8rem/1 var(--din); border:1px solid var(--amber-ink); color:var(--amber-ink); border-radius:3px; padding:.25rem .45rem; margin-left:.6rem; vertical-align:middle; white-space:nowrap }
+#dyes { display:inline-flex; flex-wrap:wrap }
+#dyes button { border-radius:0; margin-left:-1px; padding-inline:.7rem }
+#dyes button[aria-pressed=true] { background:var(--teal); border-color:var(--teal); color:#fff }
+#dyes i { display:inline-block; width:.65rem; height:.65rem; border-radius:50%; margin-right:.4rem; border:1px solid #fff }
+#tools { justify-content:space-between; padding:0 1.25rem .5rem }
+#stage { margin:0 1.25rem }
+#epg { display:block; width:100%; height:max(680px,min(820px,100dvh - 205px)); touch-action:pan-y; cursor:crosshair }
+#epg.one { height:430px }
+#bar { position:sticky; bottom:0; z-index:1; background:#fff; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); padding:.5rem 1.25rem; display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; align-items:center }
+#read { flex:1 1 22rem; min-height:3em; display:flex; align-items:center }
+#bar kbd { font:600 .8em var(--din); opacity:.75; margin-left:.35rem }
+#marks button[aria-pressed=true] { background:var(--teal); border-color:var(--teal); color:#fff }
+#below { display:grid; gap:1.5rem 2.5rem; padding:1.25rem; align-items:start }
+#below section { display:grid; gap:.75rem; min-width:0 }
+.scroll { overflow-x:auto }
+table { border-collapse:collapse; font-variant-numeric:tabular-nums }
+th, td { text-align:left; padding:.15rem 1.5rem .15rem 0; white-space:nowrap }
+th { font-weight:600 }
+tbody tr { border-top:1px solid var(--rule) }
+tbody th { padding-left:.5rem }
+tbody th::before { content:""; display:inline-block; width:.25rem; height:.9em; margin-right:.5rem; vertical-align:-.1em; background:var(--dye) }
+td s { color:var(--bad) }
+.ask { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.5rem 1rem; align-items:center; max-width:32rem }
+#key { background:var(--mist); padding:1rem 1.25rem; border-radius:6px }
+#key ul { padding-left:1.2rem }
+#key li + li { margin-top:.35rem }
+.good { color:var(--good); font-weight:600 } .bad { color:var(--bad); font-weight:600 }
+dialog { border:0; border-radius:6px; padding:1.5rem; max-width:min(46rem,92vw); color:var(--ink) }
+dialog::backdrop { background:rgba(16,56,64,.7) }
+dialog h3 { margin:1rem 0 .3rem }
+dialog ul, dialog ol { margin:0 0 1rem; padding-left:1.2rem }
+dialog a { color:var(--teal); overflow-wrap:anywhere }
+@media (min-width:900px) {
+  body { display:grid; grid-template-columns:18rem minmax(0,1fr); height:100dvh }
+  #side, main { height:100dvh; overflow:auto }
+}
+@media (min-width:1300px) { #below { grid-template-columns:max-content minmax(0,1fr) } }
+@media (max-width:899px) { #head, #tools, #bar, #below { padding-left:.75rem; padding-right:.75rem } #stage { margin:0 .25rem } #read { min-height:0; flex-basis:100% } #marks button { padding-inline:.6rem } #bar kbd { display:none } th, td { padding-right:.9rem } }
+</style>
+</head>
+<body>
+<aside id="side" data-ta="side">
+  <h1 data-t="title"></h1>
+  <fieldset id="levels"><legend data-t="level"></legend></fieldset>
+  <button type="button" class="go" id="new" data-t="newCase"></button>
+  <details id="own"><summary data-t="own"></summary>
+    <label><span data-t="donors"></span><select id="s0"></select></label>
+    <label><span data-t="ratio"></span><select id="s1"></select></label>
+    <label><span data-t="dna"></span><select id="s2"></select></label>
+    <label><span data-t="degradation"></span><select id="s3"></select></label>
+    <label style="grid-template-columns:1.6rem 1fr;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="s4" style="width:1.2rem;height:1.2rem;accent-color:var(--mint)"><span data-t="artefacts"></span></label>
+    <button type="button" id="make" data-t="make"></button>
+  </details>
+  <form id="codeForm"><label for="code" class="name" data-t="code"></label>
+    <input type="text" id="code" autocomplete="off" spellcheck="false" maxlength="12"><button data-t="open"></button>
+    <p id="codeError" role="alert"></p>
+    <p class="note" data-t="share"></p></form>
+  <div id="saves"><span class="name" data-t="forClass"></span>
+    <button type="button" id="student" data-t="student"></button>
+    <button type="button" id="answers" data-t="answers"></button>
+    <button type="button" id="png" data-t="png"></button></div>
+  <div class="row last"><button type="button" id="help" data-t="help"></button><button type="button" id="lang"></button></div>
+</aside>
+<main>
+  <div id="update" role="status" hidden>
+    <p id="updateText"></p>
+    <button type="button" id="updateInstall" class="act" data-t="updateInstall"></button>
+    <button type="button" id="updateLater"></button>
+  </div>
+  <div id="head"><div><h2><span id="name"></span><span class="stamp" data-t="invented"></span></h2><p id="amount"></p></div></div>
+  <div id="tools" class="row">
+    <div id="dyes" role="group" data-ta="dyes"></div>
+    <div class="row">
+      <button type="button" id="left" data-ta="left">&lt;</button><button type="button" id="right" data-ta="right">&gt;</button>
+      <button type="button" id="in" data-ta="zoomIn">+</button><button type="button" id="out" data-ta="zoomOut">−</button>
+      <button type="button" id="whole" data-t="whole"></button>
+      <button type="button" id="taller" data-ta="taller">↑</button><button type="button" id="lower" data-ta="lower">↓</button>
+    </div>
+  </div>
+  <div id="stage"><canvas id="epg" tabindex="0" role="application" data-ta="canvas"></canvas></div>
+  <div id="bar"><p id="read" role="status"></p><div class="row" id="marks"></div></div>
+  <div id="below">
+    <section><h2 data-t="refs"></h2><p id="refsText" data-t="refsText"></p><div class="scroll" id="refs"></div></section>
+    <div style="display:grid;gap:1.5rem;min-width:0">
+      <section><h2 data-t="yours"></h2><p id="progress" role="status"></p><div class="ask" id="ask"></div>
+        <div class="row"><button type="button" class="act" id="check"></button><button type="button" id="hide" data-t="hide"></button></div></section>
+      <section id="key" aria-live="polite" hidden></section>
+    </div>
+  </div>
+</main>
+<dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" data-t="help"></h2><div id="aboutText"></div>
+  <div id="feedback"></div>
+  <h3 data-t="updateTitle"></h3><p><span id="version"></span> <span data-t="updateText"></span></p>
+  <label class="check"><input type="checkbox" id="updateAuto"><span data-t="updateAuto"></span></label>
+  <div class="row"><button type="button" id="updateCheck" data-t="updateCheck"></button><a id="updatePage" target="_blank" rel="noreferrer" data-t="updatePage"></a><span id="updateState" role="status"></span></div>
+  <form method="dialog" style="margin-top:1rem"><button class="act" data-t="close"></button></form></dialog>
+<script>
+'use strict';
+const TOOL = {
+  id: 'str-practice-cases', // name of the repository, where updates come from
+  version: '1.1.0', // the release gets the same number, with a v in front
+  file: 'STR-Oefenzaken.html', // the finished program in dist/
+};
+if (typeof module !== 'undefined') module.exports = TOOL;
+</script>
+<script>
+/* Published numbers behind the practice cases.
+   ladder: allelic ladder sizes in bp, measured in GF_ladder.hid of the NIST Forensic DNA Open Dataset (doi 10.18434/M32157;
+           3500xL, POP-4, GS600 LIZ, Local Southern). The BP values in the OSIRIS ladder file are not real positions.
+   freq:   allele frequencies. NIST 1036, Caucasian, 361 people (Hill 2013, corrigendum Steffen 2017). DYS391: FBI, Caucasian, 194 men.
+   back, fwd, half: stutter one repeat shorter, one repeat longer and 2 nt shorter, as [mean %, SD %, mean + 3 SD %],
+           from Ludeman 2018, table 4 (doi 10.1007/s00414-018-1817-5). The table prints D12S391 as D12S319. */
+globalThis.Kit = {
+  name: 'GlobalFiler',
+  dyes: ['6-FAM', 'VIC', 'NED', 'TAZ', 'SID'],
+  standard: [60, 80, 100, 114, 120, 140, 160, 180, 200, 214, 220, 240, 250, 260, 280, 300, 314, 320, 340, 360, 380, 400, 414, 420, 440, 460],
+  loci: [
+    {"name": "D3S1358", "dye": 0, "unit": 4, "ladder": {"9": 96.12, "10": 100.29, "11": 104.48, "12": 108.5, "13": 112.76, "14": 116.74, "15": 120.58, "16": 124.7, "17": 128.84, "18": 132.87, "19": 136.85, "20": 141.21}, "freq": {"11": 0.0014, "13": 0.0014, "14": 0.1066, "15": 0.2729, "16": 0.2382, "17": 0.2105, "18": 0.151, "19": 0.0166, "20": 0.0014}, "back": [7.18, 1.2669, 10.98]},
+    {"name": "vWA", "dye": 0, "unit": 4, "ladder": {"11": 156.27, "12": 160.36, "13": 164.41, "14": 168.67, "15": 172.56, "16": 176.6, "17": 180.65, "18": 184.72, "19": 188.83, "20": 192.91, "21": 196.95, "22": 200.97, "23": 204.84, "24": 209.17}, "freq": {"12": 0.0014, "13": 0.0014, "14": 0.0928, "15": 0.1053, "16": 0.2008, "17": 0.2839, "18": 0.2022, "19": 0.1039, "20": 0.0069, "21": 0.0014}, "back": [6.23, 1.4982, 10.73]},
+    {"name": "D16S539", "dye": 0, "unit": 4, "ladder": {"5": 226.95, "8": 239.14, "9": 243.28, "10": 247.4, "11": 251.48, "12": 255.47, "13": 259.41, "14": 263.41, "15": 267.44}, "freq": {"8": 0.018, "9": 0.1066, "10": 0.0568, "11": 0.3144, "12": 0.3144, "13": 0.1634, "14": 0.0263}, "back": [5.16, 1.4379, 9.48]},
+    {"name": "CSF1PO", "dye": 0, "unit": 4, "ladder": {"6": 283.02, "7": 286.98, "8": 290.94, "9": 294.88, "10": 298.83, "11": 302.71, "12": 306.63, "13": 310.61, "14": 314.67, "15": 318.9}, "freq": {"8": 0.0055, "9": 0.0139, "10": 0.2202, "11": 0.3089, "12": 0.3601, "13": 0.0817, "14": 0.0097}, "back": [5.22, 1.1852, 8.77]},
+    {"name": "TPOX", "dye": 0, "unit": 4, "ladder": {"5": 337.89, "6": 341.92, "7": 346.04, "8": 350.07, "9": 354.15, "10": 358.2, "11": 362.24, "12": 366.25, "13": 370.25, "14": 374.25, "15": 378.25}, "freq": {"5": 0.0014, "6": 0.0014, "8": 0.5249, "9": 0.1274, "10": 0.0499, "11": 0.2521, "12": 0.0416, "13": 0.0014}, "back": [2.81, 0.9148, 5.55]},
+    {"name": "Yindel", "dye": 1, "unit": 4, "ladder": {"1": 80.64, "2": 85.93}, "freq": {"2": 1}},
+    {"name": "AMEL", "dye": 1, "unit": 4, "ladder": {"X": 98.39, "Y": 104.47}},
+    {"name": "D8S1179", "dye": 1, "unit": 4, "ladder": {"5": 114.01, "6": 117.96, "7": 121.92, "8": 125.9, "9": 129.93, "10": 133.98, "11": 138.05, "12": 142.19, "13": 146.43, "14": 150.58, "15": 154.76, "16": 158.91, "17": 163.01, "18": 167.08, "19": 171.16}, "freq": {"8": 0.0139, "9": 0.0055, "10": 0.1025, "11": 0.0762, "12": 0.1676, "13": 0.3296, "14": 0.1662, "15": 0.1039, "16": 0.0332, "17": 0.0014}, "back": [5.84, 1.2519, 9.6]},
+    {"name": "D21S11", "dye": 1, "unit": 4, "ladder": {"24": 182.75, "25": 186.87, "26": 190.99, "27": 195.12, "28": 199.18, "29": 203.15, "30": 207.15, "31": 211.14, "32": 215.17, "33": 219.3, "34": 223.42, "35": 227.44, "36": 231.43, "37": 235.53, "38": 239.52, "24.2": 184.84, "28.2": 201.17, "29.2": 205.17, "30.2": 209.12, "31.2": 213.11, "32.2": 217.2, "33.2": 221.28, "34.2": 225.36, "35.2": 229.41}, "freq": {"25.2": 0.0014, "27": 0.0222, "28": 0.1593, "29": 0.2022, "29.2": 0.0028, "30": 0.2825, "30.2": 0.0291, "31": 0.072, "31.2": 0.0983, "32": 0.0055, "32.2": 0.09, "33": 0.0014, "33.2": 0.0263, "34.2": 0.0042, "35": 0.0014, "36": 0.0014}, "back": [6.69, 1.2514, 10.45]},
+    {"name": "D18S51", "dye": 1, "unit": 4, "ladder": {"7": 260.98, "9": 269.08, "10": 273.15, "11": 277.22, "12": 281.29, "13": 285.3, "14": 289.29, "15": 293.3, "16": 297.3, "17": 301.26, "18": 305.22, "19": 309.21, "20": 313.28, "21": 317.54, "22": 321.85, "23": 325.91, "24": 330, "25": 334.07, "26": 338.12, "27": 342.19, "10.2": 275.15, "13.2": 287.27, "14.2": 291.27}, "freq": {"10": 0.0083, "11": 0.0097, "12": 0.1136, "13": 0.1233, "14": 0.1343, "14.2": 0.0014, "15": 0.1704, "16": 0.1468, "16.2": 0.0014, "17": 0.1385, "18": 0.0776, "19": 0.0402, "20": 0.018, "21": 0.0097, "22": 0.0069}, "back": [6.94, 1.8249, 12.42]},
+    {"name": "DYS391", "dye": 1, "unit": 4, "ladder": {"7": 364.77, "8": 368.86, "9": 372.86, "10": 376.84, "11": 380.87, "12": 384.87, "13": 388.95}, "freq": {"9": 0.0206, "10": 0.4536, "11": 0.5258}, "back": [5.17, 0.7557, 7.43]},
+    {"name": "D2S441", "dye": 2, "unit": 4, "ladder": {"8": 76.41, "9": 80.57, "10": 84.72, "11": 88.85, "12": 92.96, "13": 96.9, "14": 101.03, "15": 105.18, "16": 109.32, "17": 113.52, "11.3": 92.04}, "freq": {"9": 0.0014, "9.1": 0.0014, "10": 0.2105, "11": 0.3435, "11.3": 0.0609, "12": 0.0471, "12.3": 0.0042, "13": 0.0291, "14": 0.241, "15": 0.0596, "16": 0.0014}, "back": [4.54, 1.1852, 8.1]},
+    {"name": "D19S433", "dye": 2, "unit": 4, "ladder": {"6": 118.35, "7": 122.12, "8": 125.95, "9": 129.79, "10": 133.66, "11": 137.56, "12": 141.5, "13": 145.49, "14": 149.47, "15": 153.47, "16": 157.46, "17": 161.43, "12.2": 143.52, "13.2": 147.5, "14.2": 151.49, "15.2": 155.49, "16.2": 159.49, "17.2": 163.44, "18.2": 167.5, "19.2": 171.43}, "freq": {"10": 0.0014, "11": 0.0055, "12": 0.0706, "12.2": 0.0014, "13": 0.2548, "13.2": 0.0069, "14": 0.3615, "14.2": 0.0235, "15": 0.1565, "15.2": 0.036, "16": 0.0568, "16.2": 0.0152, "17": 0.0069, "17.2": 0.0014, "18.2": 0.0014}, "back": [6.1, 1.2924, 9.97]},
+    {"name": "TH01", "dye": 2, "unit": 4, "ladder": {"4": 178.91, "5": 182.97, "6": 187.02, "7": 191.09, "8": 195.14, "9": 199.19, "10": 203.13, "11": 207.07, "9.3": 202.22, "13.3": 218.09}, "freq": {"5": 0.0014, "6": 0.2355, "7": 0.1939, "8": 0.0956, "9": 0.1191, "9.3": 0.3449, "10": 0.0083, "11": 0.0014}, "back": [2.37, 0.6946, 4.45]},
+    {"name": "FGA", "dye": 2, "unit": 4, "ladder": {"13": 223.31, "14": 227.33, "15": 231.37, "16": 235.41, "17": 239.45, "18": 243.54, "19": 247.65, "20": 251.71, "21": 255.67, "22": 259.59, "23": 263.59, "24": 267.57, "25": 271.62, "26": 275.65, "27": 279.65, "28": 283.63, "29": 287.62, "30": 291.61, "26.2": 277.68, "30.2": 293.39, "31.2": 297.36, "32.2": 301.29, "33.2": 305.21, "42.2": 342.08, "43.2": 346.15, "44.2": 350.24, "45.2": 354.33, "46.2": 358.27, "47.2": 362.28, "48.2": 366.36, "50.2": 374.32, "51.2": 378.31}, "freq": {"18": 0.0249, "19": 0.0499, "20": 0.1233, "21": 0.1787, "21.2": 0.0055, "22": 0.205, "22.2": 0.0125, "23": 0.1524, "23.2": 0.0028, "24": 0.1343, "24.2": 0.0014, "25": 0.0789, "26": 0.0263, "27": 0.0042}, "back": [6.84, 1.5692, 11.55]},
+    {"name": "D22S1045", "dye": 3, "unit": 3, "ladder": {"8": 87.98, "9": 90.97, "10": 93.96, "11": 96.96, "12": 99.94, "13": 102.98, "14": 106, "15": 108.99, "16": 111.97, "17": 114.89, "18": 117.76, "19": 120.61}, "freq": {"11": 0.1399, "12": 0.0125, "13": 0.0069, "14": 0.0568, "15": 0.3213, "16": 0.3823, "17": 0.0748, "18": 0.0055}, "back": [7.69, 2.8559, 16.26], "fwd": [4.26, 0.8103, 6.69]},
+    {"name": "D5S818", "dye": 3, "unit": 4, "ladder": {"7": 138.41, "8": 142.47, "9": 146.57, "10": 150.73, "11": 154.85, "12": 158.96, "13": 163.01, "14": 167.05, "15": 171.07, "16": 175.09, "17": 179.11, "18": 183.19}, "freq": {"7": 0.0028, "8": 0.0055, "9": 0.0416, "10": 0.0554, "11": 0.356, "12": 0.3878, "13": 0.1427, "14": 0.0069, "15": 0.0014}, "back": [5.54, 1.2056, 9.16]},
+    {"name": "D13S317", "dye": 3, "unit": 4, "ladder": {"5": 198.83, "6": 202.82, "7": 206.77, "8": 210.81, "9": 214.83, "10": 218.94, "11": 223, "12": 227.11, "13": 231.06, "14": 235.04, "15": 239.08, "16": 243.18}, "freq": {"8": 0.1205, "9": 0.0776, "10": 0.0471, "11": 0.3255, "12": 0.2687, "13": 0.1163, "14": 0.0429, "15": 0.0014}, "back": [4.87, 1.4412, 9.19]},
+    {"name": "D7S820", "dye": 3, "unit": 4, "ladder": {"6": 262.4, "7": 266.4, "8": 270.41, "9": 274.44, "10": 278.46, "11": 282.45, "12": 286.43, "13": 290.38, "14": 294.34, "15": 298.29}, "freq": {"7": 0.0277, "8": 0.144, "8.1": 0.0014, "9": 0.1676, "10": 0.2562, "11": 0.205, "12": 0.1593, "13": 0.0346, "14": 0.0042}, "back": [4.41, 1.3023, 8.32]},
+    {"name": "SE33", "dye": 3, "unit": 4, "ladder": {"8": 321.53, "9": 325.63, "11": 333.75, "12": 337.84, "13": 341.88, "14": 345.97, "15": 350.03, "16": 354.15, "17": 358.24, "18": 362.32, "19": 366.26, "20": 370.32, "21": 374.31, "35": 430.68, "36": 434.69, "37": 438.67, "4.2": 307.03, "6.3": 316.26, "20.2": 372.3, "21.2": 376.3, "22.2": 380.29, "23.2": 384.39, "24.2": 388.45, "25.2": 392.42, "26.2": 396.54, "27.2": 400.56, "28.2": 404.5, "29.2": 408.46, "30.2": 412.46, "31.2": 416.49, "32.2": 420.62, "33.2": 424.64, "34.2": 428.66, "35.2": 432.68}, "freq": {"11": 0.0014, "12": 0.0069, "13": 0.0166, "14": 0.0249, "14.2": 0.0028, "15": 0.0402, "16": 0.0402, "16.2": 0.0014, "17": 0.0623, "17.3": 0.0014, "18": 0.072, "18.3": 0.0014, "19": 0.072, "19.2": 0.0042, "20": 0.0582, "20.2": 0.0097, "21": 0.0249, "21.2": 0.0235, "22": 0.0139, "22.2": 0.0374, "23": 0.0028, "23.2": 0.036, "24": 0.0014, "24.2": 0.0222, "25.2": 0.0416, "26.2": 0.0416, "27.2": 0.0942, "28.2": 0.0762, "28.3": 0.0014, "29.2": 0.0554, "30.2": 0.0568, "31": 0.0028, "31.2": 0.0235, "32": 0.0014, "32.2": 0.0125, "33": 0.0014, "33.2": 0.0042, "34": 0.0083, "34.2": 0.0014}, "back": [8.87, 1.8728, 14.49], "half": [2.75, 0.4063, 3.97]},
+    {"name": "D10S1248", "dye": 4, "unit": 4, "ladder": {"8": 85.1, "9": 89.24, "10": 93.35, "11": 97.46, "12": 101.58, "13": 105.7, "14": 109.78, "15": 113.81, "16": 117.7, "17": 121.58, "18": 125.5, "19": 129.45}, "freq": {"11": 0.0014, "12": 0.0319, "13": 0.3075, "14": 0.2978, "15": 0.1967, "16": 0.133, "17": 0.0277, "18": 0.0014, "19": 0.0028}, "back": [7.07, 1.4631, 11.46]},
+    {"name": "D1S1656", "dye": 4, "unit": 4, "ladder": {"9": 159.9, "10": 163.93, "11": 167.95, "12": 171.96, "13": 175.97, "14": 180.07, "15": 184.05, "16": 188.12, "17": 192.19, "14.3": 183.14, "15.3": 187.21, "16.3": 191.29, "17.3": 195.34, "18.3": 199.4, "19.3": 203.35, "20.3": 207.29}, "freq": {"10": 0.0028, "11": 0.0776, "12": 0.1163, "13": 0.0665, "14": 0.0789, "14.3": 0.0028, "15": 0.1496, "15.3": 0.0582, "16": 0.1357, "16.3": 0.0609, "17": 0.0471, "17.3": 0.133, "18": 0.0055, "18.3": 0.0499, "19.3": 0.0152}, "back": [7.14, 1.6897, 12.21], "half": [1.56, 0.2972, 2.45]},
+    {"name": "D12S391", "dye": 4, "unit": 4, "ladder": {"14": 216.46, "15": 220.54, "16": 224.57, "17": 228.52, "18": 232.53, "19": 236.5, "20": 240.52, "21": 244.56, "22": 248.52, "23": 252.53, "24": 256.52, "25": 260.41, "26": 264.35, "27": 268.44, "19.3": 239.55}, "freq": {"15": 0.0319, "16": 0.0222, "17": 0.1274, "17.3": 0.0208, "18": 0.1717, "18.3": 0.0249, "19": 0.1247, "19.3": 0.0042, "20": 0.1108, "21": 0.1288, "22": 0.0956, "23": 0.0693, "24": 0.0471, "25": 0.0166, "26": 0.0028, "27": 0.0014}, "back": [7.5, 2.0544, 13.66]},
+    {"name": "D2S1338", "dye": 4, "unit": 4, "ladder": {"11": 281.51, "12": 285.44, "13": 289.39, "14": 293.31, "15": 297.13, "16": 301.09, "17": 304.96, "18": 308.91, "19": 312.9, "20": 317.08, "21": 321.29, "22": 325.34, "23": 329.4, "24": 333.44, "25": 337.42, "26": 341.4, "27": 345.49, "28": 349.76}, "freq": {"15": 0.0014, "16": 0.0374, "17": 0.1856, "18": 0.0734, "19": 0.1205, "20": 0.1565, "21": 0.0374, "22": 0.0346, "23": 0.1053, "24": 0.115, "25": 0.1025, "26": 0.0305}, "back": [7.1, 1.5435, 11.73]},
+  ],
+};
+</script>
+<script>
+/* Makes an invented STR case from a code. The same code always gives the same case, with its answer key.
+   No dependencies, no network. Loaded as a classic script so index.html also works from disk (file://).
+
+   Peak heights: expected height = DNA per person x RFU_PER_NG x exp(-degradation x length), and
+   log10(observed / expected) is normal with variance SPREAD / expected, so small peaks vary more.
+   RFU_PER_NG, SPREAD, the degradation rates and the artefact rates are choices, not measurements. */
+globalThis.Cases = (() => {
+  'use strict';
+  const { loci: LOCI, standard: STANDARD } = globalThis.Kit;
+  const RFU_PER_NG = 4000; // height of one heterozygous allele from 1 ng
+  const SPREAD = 8;
+  const AT = 175; // peak call threshold in Ludeman 2018
+  const ST = 600; // above this, losing the partner of a heterozygote is rare in this model (see test.js)
+  const WIDTH = 0.3; // standard deviation of a peak, in bp
+  const SETTINGS = {
+    donors: [1, 2, 3],
+    ratio: { 1: [[1], [1], [1], [1]], 2: [[1, 1], [2, 1], [4, 1], [9, 1]], 3: [[1, 1, 1], [3, 2, 1], [5, 2, 1], [10, 5, 1]] },
+    dna: [1.5, 1, 0.5, 0.25, 0.1, 0.05], // ng
+    degradation: [0, 0.004, 0.012], // per bp
+    artefacts: [false, true],
+  };
+  const SIZES = [3, 4, 6, 3, 2]; // number of choices per setting, in the order donors, ratio, dna, degradation, artefacts
+  const CUSTOM = SIZES.reduce((a, b) => a * b);
+  const LEVELS = [ // choices per setting that a level draws from; a repeated choice is more likely
+    [[0, 0, 1], [1, 2], [1], [0], [0]],
+    [[0, 1, 1, 1], [0, 1, 2, 3], [1, 2], [0, 1], [1]],
+    [[1, 1, 2, 2], [0, 1, 2, 3], [1, 2, 3, 4], [0, 1, 2], [1]],
+  ];
+
+  // ---------- random numbers and case codes ----------
+
+  function hash(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; return h >>> 0; }
+  function generator(seed) { // mulberry32
+    let a = seed;
+    const next = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const pick = (list) => list[Math.floor(next() * list.length)];
+    const normal = () => Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(2 * Math.PI * next());
+    return { next, pick, normal };
+  }
+  const DIGITS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // no I, L, O or U, so a code can be read aloud
+  const digits = (n, count) => Array.from({ length: count }, (_, i) => DIGITS[(n >>> (5 * (count - 1 - i))) & 31]).join('');
+  /** mode: a level (0, 1, 2) or five setting indexes. The code hides the mode, because it gives answers away. */
+  function makeCode(mode, random = Math.random) {
+    const number = Array.isArray(mode) ? mode.reduce((n, v, i) => n * SIZES[i] + v, 0) : CUSTOM + mode;
+    const seed = digits(Math.floor(random() * 2 ** 25), 5);
+    return `${digits((number ^ hash(seed)) & 1023, 2)}${seed.slice(0, 1)}-${seed.slice(1)}`;
+  }
+  /** Returns the clean code and its mode, or null when this cannot be a case code. */
+  function readCode(text) {
+    const s = text.toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+    if (s.length !== 7 || [...s].some((c) => !DIGITS.includes(c))) return null;
+    let number = ((DIGITS.indexOf(s[0]) * 32 + DIGITS.indexOf(s[1])) ^ hash(s.slice(2))) & 1023;
+    const code = `${s.slice(0, 3)}-${s.slice(3)}`;
+    if (number >= CUSTOM) return number < CUSTOM + LEVELS.length ? { code, level: number - CUSTOM } : null;
+    const choice = [];
+    for (let i = SIZES.length - 1; i >= 0; i--) { choice[i] = number % SIZES[i]; number = Math.floor(number / SIZES[i]); }
+    return { code, choice };
+  }
+
+  // ---------- alleles ----------
+
+  const nt = (locus, allele) => { const [whole, rest = 0] = allele.split('.').map(Number); return whole * locus.unit + rest; };
+  const named = (locus, n) => { const rest = n % locus.unit; return `${Math.floor(n / locus.unit)}${rest ? '.' + rest : ''}`; };
+  function sizeOf(locus, allele) {
+    if (allele in locus.ladder) return locus.ladder[allele];
+    const n = nt(locus, allele); // a variant that is not in the ladder: count from the nearest one that is
+    const near = Object.keys(locus.ladder).reduce((a, b) => (Math.abs(nt(locus, b) - n) < Math.abs(nt(locus, a) - n) ? b : a));
+    return Math.round(100 * (locus.ladder[near] + n - nt(locus, near))) / 100;
+  }
+  const order = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  const sorted = (alleles) => [...alleles].sort((a, b) => Number(a) - Number(b) || order(a, b));
+
+  function draw(rng, freq) {
+    const list = Object.entries(freq).sort((a, b) => Number(a[0]) - Number(b[0]));
+    let x = rng.next() * list.reduce((s, [, f]) => s + f, 0);
+    for (const [allele, f] of list) if ((x -= f) < 0) return allele;
+    return list.at(-1)[0];
+  }
+  /** Genotype per locus: two alleles, one for a man at a Y marker, none for a woman there. */
+  function person(rng) {
+    const male = rng.next() < 0.5;
+    return Object.fromEntries(LOCI.map((l) => {
+      if (l.name === 'AMEL') return [l.name, male ? ['X', 'Y'] : ['X', 'X']];
+      if (l.name === 'DYS391' || l.name === 'Yindel') return [l.name, male ? [draw(rng, l.freq)] : []];
+      return [l.name, sorted([draw(rng, l.freq), draw(rng, l.freq)])];
+    }));
+  }
+
+  // ---------- one case ----------
+
+  function make(text) {
+    const read = readCode(text);
+    if (!read) return null;
+    const rng = generator(hash('case 1 ' + read.code));
+    const choice = read.choice ?? LEVELS[read.level].map((options) => rng.pick(options));
+    const count = SETTINGS.donors[choice[0]], ratio = SETTINGS.ratio[count][choice[1]];
+    const dna = SETTINGS.dna[choice[2]], degradation = SETTINGS.degradation[choice[3]], artefacts = SETTINGS.artefacts[choice[4]];
+    const total = ratio.reduce((a, b) => a + b);
+    const donors = ratio.map((part) => ({ part, share: part / total, genotype: person(rng) }));
+
+    const peaks = new Map();
+    const at = (locus, allele) => {
+      const key = `${locus.name} ${allele}`;
+      if (!peaks.has(key)) peaks.set(key, { locus: locus.name, allele, dye: locus.dye, bp: sizeOf(locus, allele), donors: donors.map(() => 0), stutter: [], kind: null, extra: 0 });
+      return peaks.get(key);
+    };
+    const spread = (expected) => expected * 10 ** (rng.normal() * Math.sqrt(SPREAD / Math.max(expected, 1)));
+    for (const locus of LOCI) {
+      const efficiency = 10 ** (rng.normal() * 0.05); // loci never amplify equally well
+      const heights = new Map(); // allele -> summed height, the parent of its stutter
+      donors.forEach((d, i) => {
+        for (const allele of new Set(d.genotype[locus.name])) {
+          const copies = d.genotype[locus.name].filter((a) => a === allele).length, bp = sizeOf(locus, allele);
+          const h = spread(copies * dna * d.share * RFU_PER_NG * efficiency * Math.exp(-degradation * (bp - 80)));
+          at(locus, allele).donors[i] += h;
+          heights.set(allele, (heights.get(allele) ?? 0) + h);
+        }
+      });
+      for (const [allele, h] of heights) {
+        for (const [type, step] of [['back', -locus.unit], ['fwd', locus.unit], ['half', -2]]) {
+          if (!locus[type]) continue;
+          const [mean, sd] = locus[type];
+          const height = (h * Math.max(mean * 0.3, mean + sd * rng.normal())) / 100;
+          at(locus, named(locus, nt(locus, allele) + step)).stutter.push({ type, from: allele, height });
+        }
+      }
+    }
+    const extra = (kind, dye, bp, height, more = {}) => {
+      if (bp < 72 || bp > 448 || [...peaks.values()].some((p) => p.dye === dye && Math.abs(p.bp - bp) < 0.95 && heightOf(p) > 30)) return;
+      const locus = LOCI.find((l) => l.dye === dye && Object.keys(l.ladder).some((a) => Math.abs(l.ladder[a] - bp) <= 0.5));
+      const allele = locus ? Object.keys(locus.ladder).find((a) => Math.abs(locus.ladder[a] - bp) <= 0.5) : 'OL'; // OL: off-ladder
+      peaks.set(`${kind} ${dye} ${bp}`, { locus: locus?.name ?? null, allele, dye, bp, donors: donors.map(() => 0), stutter: [], kind, extra: height, ...more });
+    };
+    if (artefacts) {
+      for (const p of [...peaks.values()].filter((q) => heightOf(q) > 3000)) {
+        if (rng.next() < 0.2) extra('pullup', p.dye + (p.dye === 4 || (p.dye && rng.next() < 0.5) ? -1 : 1), p.bp, heightOf(p) * (0.03 + 0.03 * rng.next()), { from: `${p.locus} ${p.allele}` });
+      }
+      if (rng.next() < 0.5) { const bp = Math.round((90 + 330 * rng.next()) * 10) / 10, h = 250 + 700 * rng.next(); for (let d = 0; d < 5; d++) extra('spike', d, bp, h * (0.7 + 0.6 * rng.next())); }
+      for (let left = Math.exp(-0.6), u = rng.next(); u > left; u *= rng.next()) { // on average 0.6 drop-in alleles
+        const locus = rng.pick(LOCI.filter((l) => l.back && l.name !== 'DYS391')), allele = draw(rng, locus.freq);
+        extra('dropin', locus.dye, sizeOf(locus, allele), AT - 60 * Math.log(1 - rng.next()), { locus: locus.name, allele });
+      }
+    }
+
+    const all = [...peaks.values()].map((p) => ({ ...p, height: Math.round(heightOf(p)) })).sort((a, b) => a.dye - b.dye || a.bp - b.bp);
+    const called = all.filter((p) => p.height >= AT);
+    called.forEach((p) => { p.accept = accept(p); });
+    const seen = new Set(called.filter((p) => p.locus).map((p) => `${p.locus} ${p.allele}`));
+    const missing = (genotype) => LOCI.filter((l) => genotype[l.name].some((a) => !seen.has(`${l.name} ${a}`))).map((l) => l.name);
+    donors.forEach((d) => { d.missing = LOCI.flatMap((l) => [...new Set(d.genotype[l.name])].filter((a) => !seen.has(`${l.name} ${a}`)).map((a) => `${l.name} ${a}`)); });
+
+    // Three known people: usually at least one of them left DNA, sometimes nobody did.
+    const known = rng.next() < 0.15 ? 0 : 1 + Math.floor(rng.next() * Math.min(count, 3));
+    const chosen = donors.map((_, i) => [rng.next(), i]).sort((a, b) => a[0] - b[0]).slice(0, known).map(([, i]) => i);
+    const references = [0, 1, 2].map((i) => (i < known ? { donor: chosen[i], genotype: donors[chosen[i]].genotype } : { donor: null, genotype: person(rng) }))
+      .map((r) => [rng.next(), r]).sort((a, b) => a[0] - b[0]).map(([, r]) => ({ ...r, missing: missing(r.genotype) }));
+    // What the allele count alone proves; homozygotes, shared alleles and drop-out can hide a person.
+    const perLocus = LOCI.map((l) => Math.ceil(called.filter((p) => p.locus === l.name && p.donors.some((h) => h > 0)).length / (l.name === 'DYS391' ? 1 : 2)));
+    return { code: read.code, count, ratio, dna, degradation: choice[3], artefacts, donors, references, atLeast: Math.max(1, ...perLocus), all, peaks: called };
+  }
+  const heightOf = (p) => p.donors.reduce((a, b) => a + b, 0) + p.stutter.reduce((s, x) => s + x.height, 0) + p.extra;
+  /** Which labels are right for a peak. Two are right when it holds a small allele under more stutter, or a drop-in allele. */
+  function accept(p) {
+    if (p.kind === 'dropin') return ['allele', 'artefact'];
+    if (p.kind) return ['artefact'];
+    const donor = p.donors.reduce((a, b) => a + b, 0), stutter = p.stutter.reduce((s, x) => s + x.height, 0);
+    return donor === 0 ? ['stutter'] : stutter > donor ? ['allele', 'stutter'] : ['allele'];
+  }
+  /** What a student can work out from the peaks alone: the height as a share of the peaks that could have made it as stutter. */
+  function asStutter(c, p) {
+    const locus = LOCI.find((l) => l.name === p.locus);
+    if (!locus || p.allele === 'OL') return [];
+    return [['back', locus.unit], ['fwd', -locus.unit], ['half', 2]].flatMap(([type, step]) => {
+      if (!locus[type]) return [];
+      const parent = c.peaks.find((q) => q.locus === p.locus && q.allele === named(locus, nt(locus, p.allele) + step));
+      return parent && parent.height > p.height ? [{ type, from: parent.allele, percent: (100 * p.height) / parent.height, limit: locus[type][2] }] : [];
+    });
+  }
+
+  // ---------- the trace ----------
+
+  /** Adds bell-shaped peaks to y; x turns a size in bp into an index, width is in index units. */
+  function bells(y, peaks, x, perBp) {
+    for (const p of peaks) {
+      const mid = x(p.bp), w = (p.kind === 'spike' ? WIDTH / 3 : WIDTH) * perBp;
+      for (let i = Math.max(0, Math.ceil(mid - 5 * w)); i <= Math.min(y.length - 1, mid + 5 * w); i++) y[i] += p.height * Math.exp(-0.5 * ((i - mid) / w) ** 2);
+    }
+    return y;
+  }
+  const FROM = 60, TO = 460, STEP = 0.1; // the drawn range, in bp
+  function lanes(c) {
+    const rng = generator(hash('noise ' + c.code));
+    return Kit.dyes.map((_, d) => bells(Float32Array.from({ length: Math.round((TO - FROM) / STEP) + 1 }, () => 5 + 5 * Math.abs(rng.normal())), c.all.filter((p) => p.dye === d), (bp) => (bp - FROM) / STEP, 1 / STEP));
+  }
+
+  // ---------- .fsa files (ABIF: big-endian, 28-byte directory entries) ----------
+
+  const scanOf = (bp) => 1500 + 12 * (bp - 60) + 0.002 * (bp - 60) ** 2; // a slight curve, so software has to use the size standard
+  const ascii = (s) => Uint8Array.from(s, (ch) => ch.charCodeAt(0));
+  const bytes16 = (list) => { const dv = new DataView(new ArrayBuffer(2 * list.length)); list.forEach((v, i) => dv.setInt16(2 * i, v)); return new Uint8Array(dv.buffer); };
+  function writeAbif(tags) {
+    const list = [...tags].sort((a, b) => order(a.name, b.name) || a.num - b.num);
+    const body = list.reduce((s, t) => s + (t.data.length > 4 ? t.data.length : 0), 128);
+    const out = new Uint8Array(body + 28 * list.length), dv = new DataView(out.buffer);
+    const entry = (at, name, num, type, esize, n, size) => { out.set(ascii(name), at); dv.setInt32(at + 4, num); dv.setInt16(at + 8, type); dv.setInt16(at + 10, esize); dv.setInt32(at + 12, n); dv.setInt32(at + 16, size); };
+    out.set(ascii('ABIF')); dv.setInt16(4, 101);
+    entry(6, 'tdir', 1, 1023, 28, list.length, 28 * list.length); dv.setInt32(26, body);
+    let end = 128;
+    list.forEach((t, i) => {
+      const at = body + 28 * i;
+      entry(at, t.name, t.num, t.type, t.esize, t.data.length / t.esize, t.data.length);
+      if (t.data.length <= 4) out.set(t.data, at + 20);
+      else { dv.setInt32(at + 20, end); out.set(t.data, end); end += t.data.length; }
+    });
+    return out;
+  }
+  function fsa(name, peaks, well) {
+    const rng = generator(hash('fsa ' + name)), length = Math.round(scanOf(TO)) + 600;
+    const channel = (list) => bytes16(Array.from(bells(Float64Array.from({ length }, () => 5 * rng.normal()), list, scanOf, 12.8), (v) => Math.round(Math.min(32000, v))));
+    const word = (tag, num, s) => ({ name: tag, num, type: 18, esize: 1, data: new Uint8Array([s.length, ...ascii(s)]) });
+    const short = (tag, num, v) => ({ name: tag, num, type: 4, esize: 2, data: bytes16([v]) });
+    const standard = STANDARD.map((bp) => ({ bp, height: 1200 }));
+    return writeAbif([
+      ...Kit.dyes.map((_, d) => ({ name: 'DATA', num: d < 4 ? d + 1 : 106, type: 4, esize: 2, data: channel(peaks.filter((p) => p.dye === d)) })),
+      { name: 'DATA', num: 105, type: 4, esize: 2, data: channel(standard) }, // dye 5 is the size standard, dye 6 the purple one
+      ...['6-FAM', 'VIC', 'NED', 'TAZ', 'LIZ', 'SID'].map((s, i) => word('DyeN', i + 1, s)),
+      short('Dye#', 1, 6), short('LANE', 1, 1), short('Scal', 1, 1),
+      word('SpNm', 1, name), word('SMPL', 1, name), word('StdF', 1, 'GS600LIZ'), word('TUBE', 1, well),
+      word('CMNT', 1, 'INVENTED PRACTICE DATA, NOT A REAL SAMPLE. STR Practice Cases.'),
+    ]);
+  }
+  const sampleFile = (c) => fsa(`PRACTICE_${c.code}`, c.all, 'A01');
+  const ladderFile = () => fsa('PRACTICE_Ladder', LOCI.flatMap((l) => Object.values(l.ladder).map((bp) => ({ dye: l.dye, bp, height: 1500 }))), 'B01');
+
+  // ---------- zip (stored, no compression) ----------
+
+  function crc32(u8) {
+    let c = ~0;
+    for (const v of u8) { c ^= v; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); }
+    return ~c >>> 0;
+  }
+  function zip(files) {
+    const parts = [], dir = [];
+    let at = 0, dirSize = 0;
+    for (const { name, data } of files) {
+      const nm = new TextEncoder().encode(name), local = new DataView(new ArrayBuffer(30)), central = new DataView(new ArrayBuffer(46));
+      // version 2.0, UTF-8 names, stored, 1 January 1980
+      const common = [[20, 2], [0x800, 2], [0, 2], [0, 2], [33, 2], [crc32(data), 4], [data.length, 4], [data.length, 4], [nm.length, 2]];
+      const put = (dv, o) => common.forEach(([v, s]) => { s === 2 ? dv.setUint16(o, v, true) : dv.setUint32(o, v, true); o += s; });
+      local.setUint32(0, 0x04034b50, true); put(local, 4);
+      central.setUint32(0, 0x02014b50, true); central.setUint16(4, 20, true); put(central, 6); central.setUint32(42, at, true);
+      parts.push(new Uint8Array(local.buffer), nm, data);
+      dir.push(new Uint8Array(central.buffer), nm);
+      at += 30 + nm.length + data.length; dirSize += 46 + nm.length;
+    }
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, dirSize, true); end.setUint32(16, at, true);
+    return [...parts, ...dir, new Uint8Array(end.buffer)];
+  }
+
+  return { AT, ST, FROM, TO, STEP, SETTINGS, makeCode, readCode, make, asStutter, sizeOf, lanes, sampleFile, ladderFile, zip };
+})();
+</script>
+<script>
+'use strict';
+const TEXT = {
+  nl: {
+    title: 'STR Oefenzaken', file: 'STR-Oefenzaken', other: 'English', side: 'Zaak kiezen', newCase: 'Nieuwe zaak', level: 'Niveau',
+    levels: ['Makkelijk', 'Gemiddeld', 'Moeilijk'], levelHints: ['1 of 2 personen, genoeg DNA', '1 of 2 personen, kleine donor, artefacten', '2 of 3 personen, weinig DNA, drop-out'],
+    own: 'Zelf instellen', donors: 'Personen in het spoor', ratio: 'Verhouding', dna: 'DNA in de PCR', degradation: 'Degradatie', degradations: ['geen', 'matig', 'sterk'],
+    artefacts: 'Artefacten en drop-in', make: 'Maak deze zaak', code: 'Zaakcode', open: 'Open', badCode: 'Deze code klopt niet. Een code heeft 7 tekens, zoals EB0-0191.',
+    share: 'Dezelfde code geeft op elke computer dezelfde zaak. Zo werkt een hele klas aan één spoor.',
+    forClass: 'Opslaan', student: 'Studentpakket (zip)', answers: 'Antwoordblad (CSV)', png: 'Afbeelding (PNG)', help: 'Uitleg en bronnen',
+    trace: 'Spoor {code}', amount: '{dna} ng DNA in de PCR. Van wie het DNA is, moet jij bepalen.', invented: 'Verzonnen data',
+    dyes: 'Kleurkanaal', all: 'Alle', dyeNames: ['Blauw', 'Groen', 'Geel', 'Rood', 'Paars'], left: 'Naar links', right: 'Naar rechts', zoomIn: 'Inzoomen', zoomOut: 'Uitzoomen', whole: 'Hele profiel', taller: 'Hogere pieken', lower: 'Lagere pieken',
+    canvas: 'Elektroferogram. Pijltjestoetsen gaan van piek naar piek; 1 is allel, 2 is stutter, 3 is artefact, 0 wist de keuze.',
+    pickPeak: 'Klik op een piek of het label eronder. Wat is het: allel, stutter of artefact?',
+    peak: '{what}: {h} RFU, {bp} bp.', offLadder: 'OL (buiten de ladder)', share_back: '{pct}% van {from} (stutterfilter {limit}%).', share_fwd: '{pct}% van {from}, één repeat langer (filter {limit}%).', share_half: '{pct}% van {from}, 2 nt korter (filter {limit}%).',
+    allele: 'Allel', stutter: 'Stutter', artefact: 'Artefact', wipe: 'Wissen', rest: 'Rest is allel', right1: 'Goed.', wrong1: 'Fout.',
+    isDonor: 'Allel van donor {who} ({h} RFU).', isStutter_back: 'Stutter van {from} ({h} RFU).', isStutter_fwd: 'Voorwaartse stutter van {from} ({h} RFU).', isStutter_half: '2 nt stutter van {from} ({h} RFU).',
+    isPullup: 'Pull-up: het signaal van {from} lekt door in dit kleurkanaal.', isSpike: 'Spike: een smalle piek op dezelfde plek in meerdere kleuren.', isDropin: 'Drop-in: een los allel dat van geen van de donoren komt. Allel en artefact tellen allebei als goed.',
+    both: 'Een klein allel ligt hier onder meer stutter. Allel en stutter tellen allebei als goed.',
+    refs: 'Referentieprofielen', refsText: 'Drie bekende personen. Misschien heeft een van hen DNA achtergelaten, misschien niemand.', marker: 'Marker', person: 'Persoon {p}',
+    yours: 'Jouw conclusie', howMany: 'Hoeveel personen zitten er minimaal in het spoor?', could: 'Persoon {p}', verdicts: { in: 'kan donor zijn', out: 'uitgesloten', unsure: 'geen uitspraak' }, choose: 'Kies',
+    check: 'Nakijken', checkAgain: 'Opnieuw nakijken', hide: 'Antwoord verbergen', progress: '{n} van {all} pieken benoemd.', key: 'Antwoord',
+    keyPeaks: '{good} van {done} benoemde pieken goed.', keyLeft: '{n} pieken niet benoemd.', keyWrong: 'Volgende fout',
+    keyCount: { 1: 'Er zit DNA van 1 persoon in.', n: 'Er zit DNA van {n} personen in, verhouding {ratio}.' }, keyLeast: 'De pieken bewijzen er minstens {n}.', yourCount: 'Jij koos {n}.', countGood: 'Dat klopt.', countWrong: 'Dat klopt niet.',
+    refDonor: 'Persoon {p} is donor {who} ({pct}% van het DNA).', refNot: 'Persoon {p} is geen donor.', refMissing: 'Op {n} van de {all} markers ontbreekt minstens één allel van deze persoon.', refComplete: 'Alle allelen van deze persoon zijn in het spoor te zien.',
+    you: 'Jij: {v}.', unsureNote: 'Bij weinig DNA of een mengsel is dat verdedigbaar. In een echte zaak volgt dan een statistische berekening.',
+    keyGenotypes: 'Genotypen van de donoren', donor: 'Donor {who}', lost: 'Niet te zien in het spoor', lostNote: 'Doorgestreept: onder de grens van {at} RFU (drop-out).', degraded: { 1: 'Matig gedegradeerd DNA.', 2: 'Sterk gedegradeerd DNA: lange fragmenten zijn zwakker.' },
+    close: 'Sluiten', threshold: 'grens {at}',
+    csvPeak: ['Marker', 'Allel', 'bp', 'RFU', 'Goed antwoord', 'Opbouw'], csvKey: 'Antwoordblad', csvRef: ['Marker', 'Persoon A', 'Persoon B', 'Persoon C'],
+    files: { png: 'elektroferogram.png', refs: 'referentieprofielen.csv', sample: 'spoor.fsa', ladder: 'ladder.fsa', key: 'antwoordblad', read: 'lees-mij.txt' },
+    readme: 'STR-oefenzaak {code}\r\n\r\nVerzonnen data, geen echt monster.\r\n\r\n1. Benoem de pieken in elektroferogram.png: allel, stutter of artefact.\r\n2. Hoeveel personen zitten er minimaal in het spoor?\r\n3. Vergelijk met referentieprofielen.csv: wie kan donor zijn en wie is uitgesloten?\r\n\r\nDe .fsa-bestanden horen bij de GlobalFiler-kit met size standard GS600 LIZ.\r\nKun je .fsa-bestanden niet openen? Dan is de afbeelding genoeg.\r\n',
+    about: [
+      ['Zo werkt het', ['Klik op een piek en kies allel, stutter of artefact. Sneller: de toetsen 1, 2 en 3, en de pijltjes voor de volgende piek.', 'Vul je conclusie in en klik op Nakijken. Klik daarna op een piek om te zien waar het signaal vandaan komt.', 'Slepen verschuift het beeld. Zoomen kan met de knoppen of met Ctrl en het muiswiel.', 'Het studentpakket bevat geen antwoorden. Wie de zaakcode in dit programma invult, kan het antwoord wel zien.']],
+      ['Woorden', ['Allel: DNA van een donor.', 'Stutter: een kleine piek die bij de PCR ontstaat, meestal één repeat korter dan het echte allel.', 'Artefact: signaal dat geen DNA van het spoor is, zoals pull-up of een spike.', 'Drop-out: een allel van een donor dat niet boven de grens uitkomt. Drop-in: een los allel van buiten het spoor.']],
+      ['Wat gemeten is', ['Stutter per marker: gemiddelde en spreiding uit de validatie van de GlobalFiler-kit [1]. De grens van 175 RFU komt daar ook vandaan. Het filter is het gemiddelde plus 3 standaarddeviaties.', 'Fragmentlengten: gemeten in een echte GlobalFiler-ladder van NIST [2].', 'Allelfrequenties: NIST 1036, groep Caucasian uit de VS, 361 personen [3]. DYS391: FBI, 194 mannen [4]. Dit zijn geen Nederlandse frequenties.', 'Kleine pieken variëren meer dan grote: de variantie is omgekeerd evenredig met de verwachte hoogte [5]. Degradatie verloopt exponentieel met de fragmentlengte [6].']],
+      ['Wat gekozen is', ['4000 RFU per allel bij 1 ng, de mate van spreiding, de sterkte van de degradatie en de kans op artefacten zijn aannames.', 'Boven 600 RFU verdwijnt in dit model in minder dan 1% van de gevallen het tweede allel. Een lab bepaalt die grens zelf.', 'Voorwaartse stutter zit alleen bij D22S1045, omdat de bron alleen daarvoor een getal geeft.', 'Personen zijn nooit familie van elkaar. Trisomie, mutaties en overbelasting ontbreken.', 'Alleen om te oefenen. Niet geschikt om software of methoden te valideren.']],
+    ],
+    sources: 'Bronnen',
+    updateNew: 'Versie {v} staat klaar; je gebruikt {now}. Klik op Bijwerken en kies dit programmabestand om het te vervangen. Je zaak en labels blijven bewaard.',
+    updateReady: 'Versie {v} staat klaar.', updateInstall: 'Bijwerken', updateLater: 'Later', updateTitle: 'Updates', updateCheck: 'Zoek nu', updateAuto: 'Elke dag automatisch naar updates zoeken', updatePage: 'Alle versies op GitHub',
+    versionNow: 'Dit is versie {v}.', updateText: 'Het programma vraagt hoogstens één keer per dag bij GitHub of er een nieuwe versie is. Er gaat niets over je zaken of antwoorden mee.',
+    updateBusy: 'Bezig met zoeken.', updateNone: 'Je hebt de nieuwste versie.', updateFail: 'Zoeken lukte niet. Controleer je internetverbinding of probeer het later opnieuw.',
+    updateSaved: 'Versie {v} staat bij je downloads. Open dat bestand; het oude kun je weggooien.', updateWriteFail: 'Vervangen lukte niet. Download versie {v} via Uitleg en bronnen, Alle versies op GitHub.',
+    updateDone: 'Bijgewerkt naar versie {v}.', updateElsewhere: 'Versie {v} is opgeslagen, maar dit is nog het oude bestand. Open het nieuwe.',
+  },
+  en: {
+    title: 'STR Practice Cases', file: 'STR-Practice-Cases', other: 'Nederlands', side: 'Choose a case', newCase: 'New case', level: 'Level',
+    levels: ['Easy', 'Medium', 'Hard'], levelHints: ['1 or 2 people, enough DNA', '1 or 2 people, minor donor, artefacts', '2 or 3 people, little DNA, drop-out'],
+    own: 'Your own settings', donors: 'People in the trace', ratio: 'Ratio', dna: 'DNA in the PCR', degradation: 'Degradation', degradations: ['none', 'moderate', 'strong'],
+    artefacts: 'Artefacts and drop-in', make: 'Make this case', code: 'Case code', open: 'Open', badCode: 'This code is not valid. A code has 7 characters, such as EB0-0191.',
+    share: 'The same code gives the same case on every computer, so a whole class can work on one trace.',
+    forClass: 'Save', student: 'Student pack (zip)', answers: 'Answer sheet (CSV)', png: 'Picture (PNG)', help: 'Help and sources',
+    trace: 'Trace {code}', amount: '{dna} ng DNA in the PCR. Whose DNA it is, is up to you.', invented: 'Invented data',
+    dyes: 'Dye channel', all: 'All', dyeNames: ['Blue', 'Green', 'Yellow', 'Red', 'Purple'], left: 'Move left', right: 'Move right', zoomIn: 'Zoom in', zoomOut: 'Zoom out', whole: 'Whole profile', taller: 'Taller peaks', lower: 'Shorter peaks',
+    canvas: 'Electropherogram. Arrow keys go from peak to peak; 1 is allele, 2 is stutter, 3 is artefact, 0 clears the choice.',
+    pickPeak: 'Click a peak or the label below it. What is it: allele, stutter or artefact?',
+    peak: '{what}: {h} RFU, {bp} bp.', offLadder: 'OL (off-ladder)', share_back: '{pct}% of {from} (stutter filter {limit}%).', share_fwd: '{pct}% of {from}, one repeat longer (filter {limit}%).', share_half: '{pct}% of {from}, 2 nt shorter (filter {limit}%).',
+    allele: 'Allele', stutter: 'Stutter', artefact: 'Artefact', wipe: 'Clear', rest: 'Rest is allele', right1: 'Correct.', wrong1: 'Wrong.',
+    isDonor: 'Allele of donor {who} ({h} RFU).', isStutter_back: 'Stutter of {from} ({h} RFU).', isStutter_fwd: 'Forward stutter of {from} ({h} RFU).', isStutter_half: '2 nt stutter of {from} ({h} RFU).',
+    isPullup: 'Pull-up: the signal of {from} leaks into this dye channel.', isSpike: 'Spike: a narrow peak at the same place in several colours.', isDropin: 'Drop-in: a stray allele that comes from none of the donors. Allele and artefact both count as correct.',
+    both: 'A small allele lies under more stutter here. Allele and stutter both count as correct.',
+    refs: 'Reference profiles', refsText: 'Three known people. Perhaps one of them left DNA, perhaps nobody did.', marker: 'Marker', person: 'Person {p}',
+    yours: 'Your conclusion', howMany: 'How many people are in the trace at least?', could: 'Person {p}', verdicts: { in: 'could be a donor', out: 'excluded', unsure: 'no conclusion' }, choose: 'Choose',
+    check: 'Check', checkAgain: 'Check again', hide: 'Hide the answer', progress: '{n} of {all} peaks labelled.', key: 'Answer',
+    keyPeaks: '{good} of {done} labelled peaks correct.', keyLeft: '{n} peaks not labelled.', keyWrong: 'Next mistake',
+    keyCount: { 1: 'The trace holds DNA of 1 person.', n: 'The trace holds DNA of {n} people, ratio {ratio}.' }, keyLeast: 'The peaks prove at least {n}.', yourCount: 'You chose {n}.', countGood: 'That is correct.', countWrong: 'That is not correct.',
+    refDonor: 'Person {p} is donor {who} ({pct}% of the DNA).', refNot: 'Person {p} is not a donor.', refMissing: 'At {n} of {all} markers at least one allele of this person is missing.', refComplete: 'All alleles of this person show up in the trace.',
+    you: 'You: {v}.', unsureNote: 'With little DNA or a mixture that is defensible. In a real case a statistical calculation would follow.',
+    keyGenotypes: 'Genotypes of the donors', donor: 'Donor {who}', lost: 'Not visible in the trace', lostNote: 'Struck through: below the threshold of {at} RFU (drop-out).', degraded: { 1: 'Moderately degraded DNA.', 2: 'Strongly degraded DNA: long fragments are weaker.' },
+    close: 'Close', threshold: 'threshold {at}',
+    csvPeak: ['Marker', 'Allele', 'bp', 'RFU', 'Correct answer', 'Made of'], csvKey: 'Answer sheet', csvRef: ['Marker', 'Person A', 'Person B', 'Person C'],
+    files: { png: 'electropherogram.png', refs: 'reference-profiles.csv', sample: 'trace.fsa', ladder: 'ladder.fsa', key: 'answer-sheet', read: 'read-me.txt' },
+    readme: 'STR practice case {code}\r\n\r\nInvented data, not a real sample.\r\n\r\n1. Label the peaks in electropherogram.png: allele, stutter or artefact.\r\n2. How many people are in the trace at least?\r\n3. Compare with reference-profiles.csv: who could be a donor and who is excluded?\r\n\r\nThe .fsa files belong to the GlobalFiler kit with size standard GS600 LIZ.\r\nNo program that opens .fsa files? Then the picture is enough.\r\n',
+    about: [
+      ['How it works', ['Click a peak and choose allele, stutter or artefact. Faster: keys 1, 2 and 3, and the arrow keys for the next peak.', 'Fill in your conclusion and click Check. Then click a peak to see where its signal comes from.', 'Drag to move. Zoom with the buttons or with Ctrl and the mouse wheel.', 'The student pack holds no answers. Anyone who enters the case code in this program can see them, though.']],
+      ['Words', ['Allele: DNA of a donor.', 'Stutter: a small peak made during PCR, mostly one repeat shorter than the real allele.', 'Artefact: signal that is not DNA from the trace, such as pull-up or a spike.', 'Drop-out: an allele of a donor that stays below the threshold. Drop-in: a stray allele from outside the trace.']],
+      ['What was measured', ['Stutter per marker: mean and spread from the validation of the GlobalFiler kit [1]. The threshold of 175 RFU also comes from there. The filter is the mean plus 3 standard deviations.', 'Fragment lengths: measured in a real GlobalFiler ladder from NIST [2].', 'Allele frequencies: NIST 1036, US Caucasian group, 361 people [3]. DYS391: FBI, 194 men [4].', 'Small peaks vary more than tall ones: the variance is inversely proportional to the expected height [5]. Degradation is exponential in fragment length [6].']],
+      ['What was chosen', ['4000 RFU per allele at 1 ng, the amount of spread, the strength of degradation and the chance of artefacts are assumptions.', 'Above 600 RFU the second allele is lost in less than 1% of cases in this model. A laboratory sets that threshold itself.', 'Forward stutter occurs only at D22S1045, because the source gives a number only for that marker.', 'People are never related. Trisomy, mutations and overloading are left out.', 'For practice only. Not suitable for validating software or methods.']],
+    ],
+    sources: 'Sources',
+    updateNew: 'Version {v} is ready; you are using {now}. Click Update and choose this program file to replace it. Your case and labels are kept.',
+    updateReady: 'Version {v} is ready.', updateInstall: 'Update', updateLater: 'Later', updateTitle: 'Updates', updateCheck: 'Check now', updateAuto: 'Check for updates automatically every day', updatePage: 'All versions on GitHub',
+    versionNow: 'This is version {v}.', updateText: 'The program asks GitHub at most once a day whether there is a new version. Nothing about your cases or answers is sent.',
+    updateBusy: 'Checking.', updateNone: 'You have the latest version.', updateFail: 'Checking failed. Check your internet connection or try again later.',
+    updateSaved: 'Version {v} is in your downloads. Open that file; you can delete the old one.', updateWriteFail: 'Replacing failed. Download version {v} through Help and sources, All versions on GitHub.',
+    updateDone: 'Updated to version {v}.', updateElsewhere: 'Version {v} is saved, but this is still the old file. Open the new one.',
+  },
+};
+const SOURCES = [
+  ['Ludeman et al. 2018, Int J Legal Med 132:1555. GlobalFiler, tabel/table 4', 'https://doi.org/10.1007/s00414-018-1817-5'],
+  ['NIST Forensic DNA Open Dataset, GF_ladder.hid', 'https://doi.org/10.18434/M32157'],
+  ['Hill et al. 2013, Forensic Sci Int Genet 7:e82; corrigendum Steffen et al. 2017', 'https://doi.org/10.1016/j.fsigen.2017.08.011'],
+  ['FBI extended Caucasian, 2024 (R-package forensicpopdata)', 'https://cran.r-project.org/package=forensicpopdata'],
+  ['Duke et al. 2023, Genes 14:102', 'https://doi.org/10.3390/genes14010102'],
+  ['Karkar et al. 2019, BMC Bioinformatics', 'https://doi.org/10.1186/s12859-019-3074-0'],
+];
+</script>
+<script>
+'use strict';
+/* The updater of svgbml/tool-starter, fitted to this program. It uses $, t, recall, remember and download from app.js.
+   The release workflow puts the newest program and latest.json on the branch "program". */
+const newer = (a, b) => { // is version a newer than version b?
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number)), i = x.findIndex((n, k) => n !== y[k]);
+  return i >= 0 && x[i] > y[i];
+};
+let updateState = null, updateNote = null, newest = null, later = false; // newest: {version, bytes}, downloaded and checked
+
+function renderUpdate() {
+  const offered = newest && !later, vars = { v: newest?.version, now: TOOL.version };
+  $('update').hidden = !offered && !updateNote;
+  $('updateText').textContent = updateNote ? t(...updateNote) : offered ? t('updateNew', vars) : '';
+  $('updateInstall').hidden = !offered || updateNote?.[0] === 'updateSaved';
+  $('updateLater').textContent = t($('updateInstall').hidden ? 'close' : 'updateLater');
+  $('version').textContent = t('versionNow', { v: TOOL.version });
+  $('updateAuto').checked = recall('auto') !== 'no';
+  $('updateCheck').disabled = updateState === 'updateBusy';
+  $('updatePage').href = `https://github.com/svgbml/${TOOL.id}/releases/latest`;
+  $('updateState').textContent = updateState ? t(updateState, vars) : '';
+}
+async function getUpdate(name) {
+  const r = await fetch(`https://raw.githubusercontent.com/svgbml/${TOOL.id}/program/${name}`, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(r.status);
+  return r;
+}
+async function checkUpdate() {
+  updateState = 'updateBusy';
+  renderUpdate();
+  try {
+    const { version, sha256 } = await (await getUpdate('latest.json')).json();
+    if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('version');
+    remember('newest', version);
+    if (newer(version, TOOL.version)) {
+      const bytes = await (await getUpdate(`v${version}.html`)).arrayBuffer();
+      const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
+      if (hash !== sha256) throw new Error('incomplete download');
+      newest = { version, bytes }; later = false; updateNote = null;
+      updateState = 'updateReady';
+    } else updateState = 'updateNone';
+  } catch { updateState = 'updateFail'; } // offline, no release yet, or an incomplete download
+  remember('checked', Date.now());
+  renderUpdate();
+}
+/** Chrome and Edge can replace the program itself; other browsers save the new file as a download. */
+async function installUpdate() {
+  const { version, bytes } = newest;
+  if (!globalThis.showSaveFilePicker) {
+    download(TOOL.file, [bytes]);
+    updateNote = ['updateSaved', { v: version }];
+    return renderUpdate();
+  }
+  try {
+    const own = decodeURIComponent(location.pathname.split('/').pop()) || TOOL.file;
+    const handle = await showSaveFilePicker({ id: 'program', startIn: 'downloads', suggestedName: own, types: [{ accept: { 'text/html': ['.html'] } }] });
+    const out = await handle.createWritable();
+    await out.write(bytes);
+    await out.close();
+    remember('installed', version);
+    location.reload(); // the same file, now with the new version in it; the open case and the labels are kept
+  } catch (e) {
+    if (e.name === 'AbortError') return; // the person closed the window
+    updateNote = ['updateWriteFail', { v: version }];
+    renderUpdate();
+  }
+}
+function startUpdates() {
+  $('updateCheck').onclick = checkUpdate;
+  $('updateInstall').onclick = installUpdate;
+  $('updateLater').onclick = () => { later = true; updateNote = null; renderUpdate(); };
+  $('updateAuto').onchange = () => remember('auto', $('updateAuto').checked ? 'yes' : 'no');
+  const installed = recall('installed'); // set just before the restart after an update
+  if (installed) {
+    remember('installed', '');
+    updateNote = [installed === TOOL.version ? 'updateDone' : 'updateElsewhere', { v: installed }];
+  }
+  renderUpdate();
+  if (installed && installed !== TOOL.version) return;
+  const known = recall('newest') || TOOL.version;
+  if (location.protocol === 'file:' && recall('auto') !== 'no' && (!(Date.now() - recall('checked') < 864e5) || newer(known, TOOL.version))) checkUpdate();
+}
+if (typeof module !== 'undefined') module.exports = { newer };
+</script>
+<script>
+// Feedback for pages without the kit: puts a link that opens a prefilled GitHub issue in a box on the page.
+// The person sees the issue there and sends it. Nothing from their files, answers or screen may go in here:
+// only the name and version of the tool, the browser and the language.
+// Use: feedback(box, { id: 'repository', version: '1.0.0', lang: 'nl' }) each time the texts are drawn.
+function feedback(box, { id, version, lang = 'nl', heading = 'h3' }) {
+  const TEXT = {
+    nl: { title: 'Feedback', open: 'Feedback geven op GitHub', text: 'Opent een bericht op GitHub met alleen de naam en versie van dit programma, je browser en de taal al ingevuld. Je leest het na en verstuurt het zelf. Daarvoor heb je een GitHub-account nodig, en iedereen kan het bericht lezen.',
+      what: '**Wat gaat er mis, of wat mis je?**', before: '**Wat deed je vlak daarvoor?**', public: '_Iedereen kan dit lezen. Zet er geen gegevens van jezelf of anderen en geen eigen bestanden in._', lang: 'Nederlands', file: 'geopend als bestand', web: 'geopend op een website' },
+    en: { title: 'Feedback', open: 'Give feedback on GitHub', text: 'Opens a message on GitHub with only the name and version of this program, your browser and the language filled in. You read it and send it yourself. You need a GitHub account for that, and everyone can read the message.',
+      what: '**What goes wrong, or what is missing?**', before: '**What did you do just before that?**', public: '_Everyone can read this. Do not include data about yourself or others, or your own files._', lang: 'English', file: 'opened as a file', web: 'opened on a website' },
+  };
+  const t = TEXT[lang] ?? TEXT.en, ua = navigator.userAgent;
+  const [name, v] = [['Edge', /Edg\w*\/(\d+)/], ['Opera', /OPR\/(\d+)/], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+).*Safari/]]
+    .map(([n, re]) => [n, ua.match(re)?.[1]]).find((x) => x[1]) ?? ['?', ''];
+  const on = [['Android', /Android/], ['iPhone/iPad', /iPhone|iPad/], ['Windows', /Windows/], ['macOS', /Macintosh/], ['Linux', /Linux|CrOS/]].find(([, re]) => re.test(ua))?.[0];
+  const facts = [`${id} ${version}`.trim(), [`${name} ${v}`.trim(), on].filter(Boolean).join(', '), t.lang, location.protocol === 'file:' ? t.file : t.web];
+  const body = `${t.what}\n\n\n\n${t.before}\n\n\n\n${t.public}\n\n---\n${facts.join('\n')}\n`;
+  const add = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const link = add('a', { href: `https://github.com/svgbml/${id}/issues/new?body=${encodeURIComponent(body)}`, target: '_blank', rel: 'noreferrer' }, t.open);
+  box.replaceChildren(add(heading, {}, t.title), add('p', {}, t.text), add('p', {}, link));
+}
+</script>
+<script>
+'use strict';
+const DYES = ['#1f5fae', '#137a35', '#a06a00', '#cc2b1d', '#7a3fa0']; // yellow is drawn as ochre, because yellow on white cannot be read
+const MARKS = ['allele', 'stutter', 'artefact'];
+const FULL = [70, 450];
+const { AT, FROM, STEP, SETTINGS } = Cases;
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const recall = (k) => { try { return localStorage.getItem('str-' + k); } catch { return null; } };
+const remember = (k, v) => { try { localStorage.setItem('str-' + k, v); } catch { /* not remembered */ } };
+let lang = recall('lang') || (navigator.language.startsWith('nl') ? 'nl' : 'en');
+const fill = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+const t = (key, vars) => fill(TEXT[lang][key], vars);
+const number = (v, digits) => v.toLocaleString(lang, { useGrouping: false, minimumFractionDigits: digits, maximumFractionDigits: digits ?? 3 });
+const letter = (i) => 'ABC'[i];
+
+let zaak, traces, picked = null, view = [...FULL], tall = 1, dye = null; // dye: the one lane on screen, or null for all five
+let work; // {marks: peak index -> label, count, verdicts, checked}: what the student filled in
+// An update can change what a code makes; labels then belong to other peaks and are dropped.
+const fingerprint = () => zaak.peaks.map((p) => p.height).join();
+const save = () => remember('work', JSON.stringify({ code: zaak.code, print: fingerprint(), ...work }));
+
+function openCase(code, old) {
+  const made = Cases.make(code);
+  $('codeError').textContent = made ? '' : t('badCode');
+  if (!made) return false;
+  zaak = made; traces = Cases.lanes(made); picked = null; view = innerWidth < 700 ? [70, 220] : [...FULL]; tall = 1; dye = null;
+  if (old && old.print !== fingerprint()) old = null;
+  work = { marks: old?.marks ?? {}, count: old?.count ?? '', verdicts: old?.verdicts ?? ['', '', ''], checked: old?.checked ?? false };
+  $('code').value = made.code;
+  save(); render();
+  return true;
+}
+
+// ---------- drawing ----------
+
+const DIN = getComputedStyle(document.documentElement).getPropertyValue('--din');
+const BAND = 20, LABELS = 50, AXIS = 22;
+let spots = []; // where labels are on screen: {i, x, y, w}
+const xOf = (bp, w) => 44 + ((bp - view[0]) / (view[1] - view[0])) * (w - 52);
+const bpAt = (x, w) => view[0] + ((x - 44) / (w - 52)) * (view[1] - view[0]);
+// The range of common alleles per marker, with room for stutter; neighbours never overlap on paper.
+const RANGE = Object.fromEntries(Kit.loci.map((l) => {
+  const all = Object.keys(l.freq ?? l.ladder).map((a) => Cases.sizeOf(l, a));
+  return [l.name, [Math.min(...all) - l.unit - 1, Math.max(...all) + l.unit + 1]];
+}));
+for (let d = 0; d < 5; d++) {
+  const row = Kit.loci.filter((l) => l.dye === d).map((l) => RANGE[l.name]).sort((a, b) => a[0] - b[0]);
+  row.forEach((r, i) => { if (row[i + 1]) r[1] = Math.min(r[1], row[i + 1][0] - 1); });
+}
+const verdictOf = (i) => (work.marks[i] === undefined ? null : zaak.peaks[i].accept.includes(work.marks[i]));
+
+function paint(ctx, w, h, lanes) {
+  const found = [], laneH = (h - AXIS) / lanes.length;
+  ctx.textBaseline = 'middle';
+  lanes.forEach((d, k) => {
+    const top = k * laneH + BAND + 8, base = (k + 1) * laneH - LABELS, y = traces[d], px = (w - 52) / (view[1] - view[0]);
+    const near = zaak.peaks.map((p, i) => ({ p, i })).filter(({ p }) => p.dye === d && p.bp >= view[0] && p.bp <= view[1]);
+    const max = (Math.max(400, ...near.map(({ p }) => p.height)) * 1.08) / tall, Y = (v) => base - Math.min(1.02, v / max) * (base - top);
+    ctx.font = `600 12px ${DIN}`; ctx.textAlign = 'center';
+    for (const l of Kit.loci.filter((m) => m.dye === d)) {
+      const a = Math.max(44, xOf(RANGE[l.name][0], w)), b = Math.min(w - 8, xOf(RANGE[l.name][1], w));
+      if (b - a < 4) continue;
+      ctx.fillStyle = '#eef3f3'; ctx.fillRect(a, k * laneH + 4, b - a, BAND - 4);
+      ctx.fillStyle = '#13262c';
+      if (ctx.measureText(l.name).width <= b - a + 12) ctx.fillText(l.name, (a + b) / 2, k * laneH + 12.5);
+      else if (b - a > 26) { ctx.save(); ctx.font = `600 9px ${DIN}`; ctx.fillText(l.name, (a + b) / 2, k * laneH + 12.5); ctx.restore(); }
+    }
+    ctx.strokeStyle = '#cbd6d8'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(44, base + .5); ctx.lineTo(w - 8, base + .5); ctx.stroke();
+    ctx.fillStyle = '#4d626a'; ctx.font = `11px ${DIN}`; ctx.textAlign = 'right';
+    const step = [100, 200, 500, 1000, 2000, 5000, 10000, 20000].find((s) => max / s <= 4) ?? 50000;
+    for (let v = 0; v < max; v += step) { ctx.fillText(v, 38, Y(v)); if (v) { ctx.beginPath(); ctx.moveTo(41, Y(v)); ctx.lineTo(44, Y(v)); ctx.stroke(); } }
+    if (Y(AT) < base - 5) { ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#7d949b'; ctx.beginPath(); ctx.moveTo(44, Y(AT)); ctx.lineTo(w - 8, Y(AT)); ctx.stroke(); ctx.restore(); }
+
+    ctx.save(); ctx.beginPath(); ctx.rect(44, 0, w - 52, h); ctx.clip();
+    ctx.strokeStyle = DYES[d]; ctx.lineWidth = 1.4; ctx.beginPath();
+    const first = Math.max(0, Math.floor((view[0] - FROM) / STEP)), last = Math.min(y.length - 1, Math.ceil((view[1] - FROM) / STEP));
+    for (let i = first; i <= last; i++) ctx.lineTo(44 + (FROM + i * STEP - view[0]) * px, Y(y[i]));
+    ctx.stroke(); ctx.restore();
+
+    const ends = [-99, -99, -99]; // where the last label in each of the three rows ends
+    ctx.textAlign = 'center';
+    for (const { p, i } of near) {
+      const x = xOf(p.bp, w), mark = work.marks[i], shown = mark;
+      ctx.font = `600 12px ${DIN}`;
+      const wrong = work.checked && mark && !verdictOf(i), text = p.allele + (wrong ? ' ×' : ''), half = ctx.measureText(text).width / 2 + 3;
+      let row = ends.findIndex((e) => x - half > e + 1);
+      if (row < 0) row = ends.indexOf(Math.min(...ends));
+      ends[row] = x + half;
+      const ly = base + 9 + row * 15;
+      const [back, ink, edge] = wrong ? ['#b3261e', '#fff', '#b3261e'] : { allele: ['#0b6170', '#fff', '#0b6170'], stutter: ['#fff', '#13262c', '#13262c'], artefact: ['#fdeccb', '#8a4b00', '#8a4b00'] }[shown] ?? ['#fff', '#13262c', '#cbd6d8'];
+      if (row) { ctx.strokeStyle = '#cbd6d8'; ctx.beginPath(); ctx.moveTo(x, base + 1); ctx.lineTo(x, ly - 6); ctx.stroke(); }
+      ctx.fillStyle = back; ctx.fillRect(x - half, ly - 6.5, 2 * half, 13);
+      ctx.save(); ctx.strokeStyle = edge; if (shown === 'stutter') ctx.setLineDash([2, 2]); ctx.strokeRect(x - half, ly - 6.5, 2 * half, 13); ctx.restore();
+      ctx.fillStyle = ink; ctx.fillText(text, x, ly + .5);
+      if (i === picked) {
+        ctx.strokeStyle = '#c66a00'; ctx.lineWidth = 2.5; ctx.strokeRect(x - half - 2, ly - 8.5, 2 * half + 4, 17);
+        ctx.fillStyle = '#c66a00'; const py = Math.max(top - 4, Y(p.height) - 6); ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(x - 5, py - 7); ctx.lineTo(x + 5, py - 7); ctx.fill(); ctx.lineWidth = 1;
+      }
+      found.push({ i, x, y: ly, w: half });
+    }
+  });
+  ctx.fillStyle = '#4d626a'; ctx.font = `11px ${DIN}`; ctx.textAlign = 'center';
+  const grid = [5, 10, 20, 50, 100].find((s) => ((w - 52) * s) / (view[1] - view[0]) > 46) ?? 100;
+  for (let bp = Math.ceil(view[0] / grid) * grid; bp <= view[1]; bp += grid) ctx.fillText(bp + (bp + grid > view[1] ? ' bp' : ''), Math.min(w - 20, xOf(bp, w)), h - AXIS / 2);
+  return found;
+}
+const shownLanes = () => (dye === null ? [0, 1, 2, 3, 4] : [dye]);
+function drawTrace() {
+  const cv = $('epg');
+  cv.classList.toggle('one', dye !== null);
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = devicePixelRatio || 1;
+  if (!w) return;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr); ctx.lineJoin = 'round';
+  spots = paint(ctx, w, h, shownLanes());
+}
+/** The whole profile without marks, wide enough to read when printed on A3 or enlarged. */
+function picture() {
+  const keep = [view, tall, picked, work], w = 1900, h = 1150, cv = el('canvas', { width: w * 2, height: (h + 34) * 2 }), ctx = cv.getContext('2d');
+  [view, tall, picked, work] = [[...FULL], 1, null, { marks: {} }];
+  ctx.scale(2, 2); ctx.lineJoin = 'round'; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h + 34);
+  ctx.fillStyle = '#13262c'; ctx.font = `600 16px ${DIN}`; ctx.textBaseline = 'middle';
+  ctx.fillText(`${t('trace', { code: zaak.code })}   ${number(zaak.dna)} ng   ${Kit.name}   ${t('threshold', { at: AT })} RFU   ${t('invented')}`, 12, 18);
+  ctx.translate(0, 34);
+  paint(ctx, w, h, [0, 1, 2, 3, 4]);
+  [view, tall, picked, work] = keep;
+  return Uint8Array.from(atob(cv.toDataURL().split(',')[1]), (c) => c.charCodeAt(0));
+}
+
+// ---------- peaks and labels ----------
+
+const nameOf = (p) => (p.locus ? `${p.locus} ${p.allele === 'OL' ? t('offLadder') : p.allele}` : t('offLadder'));
+/** Where the signal of a peak comes from, as sentences. */
+function origin(p) {
+  if (p.kind === 'pullup') return [t('isPullup', { from: p.from })];
+  if (p.kind === 'spike') return [t('isSpike')];
+  if (p.kind === 'dropin') return [t('isDropin')];
+  return [...p.donors.flatMap((h, i) => (h > 0 ? [t('isDonor', { who: i + 1, h: Math.round(h) })] : [])),
+    ...p.stutter.filter((s) => s.height >= 1).map((s) => t('isStutter_' + s.type, { from: s.from, h: Math.round(s.height) })), ...(p.accept.length > 1 ? [t('both')] : [])];
+}
+function renderPick() {
+  const p = zaak.peaks[picked], box = $('read');
+  box.replaceChildren();
+  $('marks').replaceChildren(...MARKS.map((m, k) => el('button', { type: 'button', disabled: false, ariaPressed: String(work.marks[picked] === m), onclick: () => mark(m) }, t(m), el('kbd', {}, String(k + 1)))),
+    el('button', { type: 'button', onclick: () => mark(null) }, t('wipe')), el('button', { type: 'button', onclick: markRest }, t('rest')));
+  if (!p) { box.textContent = t('pickPeak'); return; }
+  const words = el('span', {}, el('b', {}, t('peak', { what: nameOf(p), h: p.height, bp: number(p.bp) })), ' ');
+  if (work.checked) {
+    const v = verdictOf(picked);
+    if (v !== null) words.append(el('span', { className: v ? 'good' : 'bad' }, t(v ? 'right1' : 'wrong1')), ' ');
+    words.append(origin(p).join(' '));
+  } else words.append(Cases.asStutter(zaak, p).map((s) => t('share_' + s.type, { pct: number(s.percent, 1), from: s.from, limit: number(s.limit, 1) })).join(' '));
+  box.append(words);
+}
+function select(i, bring = false) {
+  picked = i;
+  const p = zaak.peaks[i];
+  if (p && bring) {
+    if (dye !== null && dye !== p.dye) setDye(p.dye, false);
+    if (p.bp < view[0] || p.bp > view[1]) { const half = (view[1] - view[0]) / 2; look(p.bp - half, p.bp + half); }
+  }
+  drawTrace(); renderPick();
+}
+function mark(m) {
+  if (picked === null) return;
+  if (m) work.marks[picked] = m; else delete work.marks[picked];
+  save(); drawTrace(); renderPick(); renderWork();
+}
+function markRest() {
+  zaak.peaks.forEach((_, i) => { work.marks[i] ??= 'allele'; });
+  save(); drawTrace(); renderPick(); renderWork();
+}
+function step(d) {
+  const list = zaak.peaks.map((p, i) => i).filter((i) => dye === null || zaak.peaks[i].dye === dye);
+  const at = list.indexOf(picked);
+  select(list[at < 0 ? (d > 0 ? 0 : list.length - 1) : (at + d + list.length) % list.length], true);
+}
+
+// ---------- tables, conclusion and answer ----------
+
+const table = (head, rows) => el('table', {}, el('thead', {}, el('tr', {}, ...head.map((h) => el('th', { scope: 'col' }, h)))), el('tbody', {}, ...rows));
+const markerRow = (l, cells) => { const th = el('th', { scope: 'row' }, l.name); th.style.setProperty('--dye', DYES[l.dye]); return el('tr', {}, th, ...cells.map((c) => el('td', {}, ...[c].flat()))); };
+const genotype = (g, l) => g[l.name].join(', ') || '-';
+
+function dropdown(options, value, onchange, label) {
+  const s = el('select', { onchange: () => onchange(s.value), ariaLabel: label }, el('option', { value: '' }, t('choose')), ...options.map(([v, name]) => el('option', { value: v }, name)));
+  s.value = value;
+  return s;
+}
+function renderWork() {
+  $('progress').textContent = t('progress', { n: Object.keys(work.marks).length, all: zaak.peaks.length });
+  $('ask').replaceChildren(el('span', {}, t('howMany')), dropdown([1, 2, 3, 4].map((n) => [String(n), n]), work.count, (v) => { work.count = v; save(); renderWork(); }, t('howMany')),
+    ...[0, 1, 2].flatMap((i) => [el('span', {}, t('could', { p: letter(i) })), dropdown(Object.entries(TEXT[lang].verdicts), work.verdicts[i], (v) => { work.verdicts[i] = v; save(); renderWork(); }, t('could', { p: letter(i) }))]));
+  $('check').textContent = t('check');
+  $('check').hidden = work.checked; $('hide').hidden = !work.checked;
+  renderKey();
+}
+function renderKey() {
+  $('key').hidden = !work.checked;
+  if (!work.checked) return $('key').replaceChildren();
+  const say = (good, text) => el('span', { className: good ? 'good' : 'bad' }, text), done = Object.keys(work.marks).map(Number), wrong = done.filter((i) => !verdictOf(i));
+  const items = [];
+  const peaks = [t('keyPeaks', { good: done.length - wrong.length, done: done.length })];
+  if (done.length < zaak.peaks.length) peaks.push(t('keyLeft', { n: zaak.peaks.length - done.length }));
+  items.push(el('li', {}, peaks.join(' ')));
+
+  const count = el('li', {}, fill(TEXT[lang].keyCount[zaak.count === 1 ? 1 : 'n'], { n: zaak.count, ratio: zaak.ratio.join(' : ') }), ' ');
+  if (zaak.atLeast < zaak.count) count.append(t('keyLeast', { n: zaak.atLeast }), ' ');
+  if (work.count) { const n = Number(work.count), ok = n === zaak.count || n === zaak.atLeast; count.append(t('yourCount', { n }), ' ', say(ok, t(ok ? 'countGood' : 'countWrong'))); }
+  items.push(count);
+  zaak.references.forEach((r, i) => {
+    const d = zaak.donors[r.donor], v = work.verdicts[i], li = el('li', {}, d ? t('refDonor', { p: letter(i), who: r.donor + 1, pct: Math.round(100 * d.share) }) : t('refNot', { p: letter(i) }), ' ',
+      r.missing.length ? t('refMissing', { n: r.missing.length, all: Kit.loci.length }) : t('refComplete'), ' ');
+    if (v) li.append(t('you', { v: TEXT[lang].verdicts[v] }), ' ', v === 'unsure' ? t('unsureNote') : say((v === 'in') === !!d, t((v === 'in') === !!d ? 'right1' : 'wrong1')));
+    items.push(li);
+  });
+  if (zaak.degradation) items.push(el('li', {}, TEXT[lang].degraded[zaak.degradation]));
+
+  const cell = (d, l) => (d.genotype[l.name].length ? d.genotype[l.name].flatMap((a, i) => [i ? ', ' : '', d.missing.includes(`${l.name} ${a}`) ? el('s', {}, a) : a]) : '-');
+  const parts = [el('h2', {}, t('key')), el('ul', {}, ...items)];
+  if (wrong.length) parts.push(el('div', {}, el('button', { type: 'button', onclick: () => { select(wrong.find((i) => i > (picked ?? -1)) ?? wrong[0], true); $('epg').scrollIntoView({ block: 'nearest' }); } }, t('keyWrong'))));
+  parts.push(el('h3', {}, t('keyGenotypes')), el('div', { className: 'scroll' }, table([t('marker'), ...zaak.donors.map((_, i) => t('donor', { who: i + 1 }))], Kit.loci.map((l) => markerRow(l, zaak.donors.map((d) => cell(d, l)))))));
+  if (zaak.donors.some((d) => d.missing.length)) parts.push(el('p', { className: 'dim' }, t('lostNote', { at: AT })));
+  $('key').replaceChildren(...parts);
+}
+
+function render() {
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll('[data-ta]').forEach((e) => { e.setAttribute('aria-label', t(e.dataset.ta)); if (e.tagName === 'BUTTON') e.title = t(e.dataset.ta); });
+  $('lang').textContent = t('other');
+  feedback($('feedback'), { ...TOOL, lang });
+  $('name').textContent = t('trace', { code: zaak.code });
+  $('amount').textContent = t('amount', { dna: number(zaak.dna) });
+  $('refs').replaceChildren(table([t('marker'), ...[0, 1, 2].map((i) => t('person', { p: letter(i) }))], Kit.loci.map((l) => markerRow(l, zaak.references.map((r) => genotype(r.genotype, l))))));
+  const level = Number(recall('level') ?? 0);
+  $('levels').replaceChildren($('levels').firstElementChild, ...TEXT[lang].levels.map((name, i) => el('label', { className: 'level' }, el('input', { type: 'radio', name: 'level', value: i, checked: i === level, onchange: () => remember('level', i) }), el('span', {}, name, el('br'), el('small', {}, TEXT[lang].levelHints[i])))));
+  const options = (id, names) => { const old = $(id).value || '0'; $(id).replaceChildren(...names.map((n, i) => el('option', { value: i }, n))); $(id).value = old; };
+  options('s0', SETTINGS.donors); ratios();
+  options('s2', SETTINGS.dna.map((v) => `${number(v)} ng`)); options('s3', TEXT[lang].degradations);
+  $('aboutText').replaceChildren(...TEXT[lang].about.flatMap(([title, lines]) => [el('h3', {}, title), el('ul', {}, ...lines.map((s) => el('li', {}, s)))]),
+    el('h3', {}, t('sources')), el('ol', {}, ...SOURCES.map(([name, href]) => el('li', {}, el('a', { href, target: '_blank', rel: 'noreferrer' }, name)))));
+  renderDyes(); renderPick(); renderWork(); drawTrace(); renderUpdate();
+}
+function ratios() {
+  const count = SETTINGS.donors[$('s0').value], old = $('s1').value || '0';
+  $('s1').replaceChildren(...SETTINGS.ratio[count].map((r, i) => el('option', { value: i }, r.join(' : '))));
+  $('s1').value = old; $('s1').closest('label').hidden = count === 1;
+}
+function renderDyes() {
+  $('dyes').replaceChildren(...[null, 0, 1, 2, 3, 4].map((d) => {
+    const b = el('button', { type: 'button', ariaPressed: String(dye === d), onclick: () => setDye(d) }, d === null ? t('all') : TEXT[lang].dyeNames[d]);
+    if (d !== null) { const dot = el('i'); dot.style.background = DYES[d]; b.prepend(dot); }
+    return b;
+  }));
+}
+function setDye(d, redraw = true) {
+  dye = d; renderDyes();
+  $('dyes').children[d === null ? 0 : d + 1].focus();
+  if (redraw) drawTrace();
+}
+
+// ---------- files ----------
+
+function download(name, parts) {
+  const a = el('a', { href: URL.createObjectURL(new Blob(parts)), download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+/** Excel expects semicolons where the comma is the decimal sign, and the mark in front to read accents. */
+const csv = (rows) => '\ufeff' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(lang === 'nl' ? ';' : ',')).join('\r\n') + '\r\n';
+const bytes = (s) => new TextEncoder().encode(s);
+// The space keeps Excel from reading allele 9.3 as 9 March.
+const safe = (allele) => ` ${allele}`;
+function studentPack() {
+  const f = TEXT[lang].files;
+  download(`${t('file')}_${zaak.code}.zip`, Cases.zip([
+    { name: f.read, data: bytes(t('readme', { code: zaak.code })) }, { name: f.png, data: picture() },
+    { name: f.refs, data: bytes(csv([TEXT[lang].csvRef, ...Kit.loci.map((l) => [l.name, ...zaak.references.map((r) => safe(genotype(r.genotype, l)))])])) },
+    { name: f.sample, data: Cases.sampleFile(zaak) }, { name: f.ladder, data: Cases.ladderFile() }]));
+}
+function answerSheet() {
+  const facts = [[t('csvKey'), zaak.code], [t('donors'), zaak.count], [t('ratio'), safe(zaak.ratio.join(' : '))], [t('dna'), `${number(zaak.dna)} ng`], [t('degradation'), TEXT[lang].degradations[zaak.degradation]],
+    ...zaak.references.map((r, i) => [t('person', { p: letter(i) }), r.donor === null ? t('refNot', { p: letter(i) }) : t('refDonor', { p: letter(i), who: r.donor + 1, pct: Math.round(100 * zaak.donors[r.donor].share) }), r.missing.length ? t('refMissing', { n: r.missing.length, all: Kit.loci.length }) : t('refComplete')])];
+  const donors = [[t('marker'), ...zaak.donors.map((_, i) => t('donor', { who: i + 1 })), t('lost')], ...Kit.loci.map((l) => [l.name, ...zaak.donors.map((d) => safe(genotype(d.genotype, l))),
+    zaak.donors.flatMap((d, i) => d.missing.filter((m) => m.startsWith(l.name + ' ')).map((m) => `${t('donor', { who: i + 1 })}: ${m.split(' ')[1]}`)).join('; ')])];
+  const peaks = [TEXT[lang].csvPeak, ...zaak.peaks.map((p) => [p.locus ?? '-', safe(p.allele), number(p.bp), p.height, p.accept.map((a) => t(a)).join(' / '), origin(p).join(' ')])];
+  download(`${TEXT[lang].files.key}_${zaak.code}.csv`, [csv([...facts, [], ...donors, [], ...peaks])]);
+}
+
+// ---------- controls ----------
+
+function look(a, b) {
+  const span = Math.min(FULL[1] - FULL[0], Math.max(12, b - a)), from = Math.min(FULL[1] - span, Math.max(FULL[0], (a + b - span) / 2));
+  view = [from, from + span];
+  drawTrace();
+}
+const pan = (part) => { const d = (view[1] - view[0]) * part; look(view[0] + d, view[1] + d); };
+function zoom(f, bp) {
+  const mid = bp ?? (zaak.peaks[picked]?.bp >= view[0] && zaak.peaks[picked]?.bp <= view[1] ? zaak.peaks[picked].bp : (view[0] + view[1]) / 2);
+  look(mid - (mid - view[0]) * f, mid + (view[1] - mid) * f);
+}
+$('left').onclick = () => pan(-0.6);
+$('right').onclick = () => pan(0.6);
+$('in').onclick = () => zoom(0.6);
+$('out').onclick = () => zoom(1 / 0.6);
+$('whole').onclick = () => { tall = 1; look(...FULL); };
+$('taller').onclick = () => { tall = Math.min(64, tall * 2); drawTrace(); };
+$('lower').onclick = () => { tall = Math.max(1, tall / 2); drawTrace(); };
+
+const cv = $('epg');
+let drag = null;
+cv.onpointerdown = (e) => { drag = { x: e.clientX, view: [...view], moved: false }; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (Math.abs(dx) > 5) drag.moved = true;
+  if (drag.moved) { const d = (-dx / (cv.clientWidth - 52)) * (drag.view[1] - drag.view[0]); look(drag.view[0] + d, drag.view[1] + d); }
+};
+cv.onpointercancel = () => { drag = null; };
+cv.onpointerup = (e) => {
+  const click = drag && !drag.moved;
+  drag = null;
+  if (!click) return;
+  const x = e.offsetX, y = e.offsetY, lanes = shownLanes(), laneH = (cv.clientHeight - AXIS) / lanes.length;
+  const onLabel = spots.filter((s) => Math.abs(s.x - x) <= s.w + 3 && Math.abs(s.y - y) <= 9).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
+  const inLane = spots.filter((s) => zaak.peaks[s.i].dye === lanes[Math.floor(y / laneH)] && Math.abs(s.x - x) < 14).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
+  const hit = onLabel ?? inLane;
+  if (hit) select(hit.i);
+};
+cv.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(e.deltaY > 0 ? 1.25 : 0.8, bpAt(e.offsetX, cv.clientWidth)); }, { passive: false });
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || $('about').open || e.target.closest('input, select, summary')) return;
+  const act = { 1: () => mark('allele'), 2: () => mark('stutter'), 3: () => mark('artefact'), 0: () => mark(null), ArrowRight: () => step(1), ArrowLeft: () => step(-1), '+': () => zoom(0.6), '-': () => zoom(1 / 0.6) }[e.key];
+  if (act) { e.preventDefault(); act(); }
+});
+
+const fresh = (mode) => { openCase(Cases.makeCode(mode)); document.querySelector('main').scrollTop = 0; };
+$('new').onclick = () => fresh(Number(document.querySelector('[name=level]:checked').value));
+$('s0').onchange = ratios;
+$('make').onclick = () => fresh([0, 1, 2, 3].map((i) => Number($('s' + i).value)).concat($('s4').checked ? 1 : 0));
+$('codeForm').onsubmit = (e) => { e.preventDefault(); openCase($('code').value); };
+$('check').onclick = () => { work.checked = true; save(); renderWork(); renderPick(); drawTrace(); $('key').scrollIntoView({ block: 'nearest' }); };
+$('hide').onclick = () => { work.checked = false; save(); renderWork(); renderPick(); drawTrace(); };
+$('student').onclick = studentPack;
+$('answers').onclick = answerSheet;
+$('png').onclick = () => download(`${t('file')}_${zaak.code}.png`, [picture()]);
+$('help').onclick = () => $('about').showModal();
+$('lang').onclick = () => { lang = lang === 'nl' ? 'en' : 'nl'; remember('lang', lang); $('codeError').textContent = ''; render(); };
+new ResizeObserver(drawTrace).observe($('stage'));
+
+// A link such as STR-Oefenzaken.html#EB0-0191 opens that case; otherwise the last one, or a first easy one.
+const fromLink = () => location.hash.length > 1 && openCase(decodeURIComponent(location.hash.slice(1)));
+addEventListener('hashchange', fromLink);
+let last = null;
+try { last = JSON.parse(recall('work')); } catch { /* start fresh */ }
+fromLink() || (last && openCase(last.code, last)) || openCase(Cases.makeCode(0));
+startUpdates();
+</script>
+</body>
+</html>
